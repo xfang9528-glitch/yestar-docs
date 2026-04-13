@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>艺星医美PC端 - 业务流程图 v1.0</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #333; background: #f8f9fa; }
+  .container { max-width: 1000px; margin: 0 auto; padding: 32px 40px 80px; }
+  h1 { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+  .subtitle { font-size: 14px; color: #999; margin-bottom: 40px; }
+  h2 { font-size: 18px; font-weight: 600; margin: 48px 0 8px; padding-bottom: 8px; border-bottom: 2px solid #07c160; }
+  .desc { font-size: 13px; color: #666; margin-bottom: 16px; line-height: 1.6; }
+  .chart-box { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 24px; margin: 16px 0 40px; overflow-x: auto; }
+  .mermaid { display: flex; justify-content: center; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>艺星医美PC端 - 业务流程图</h1>
+<p class="subtitle">v1.0 | 2026-04-13 | 聊天列表筛选 + 消息分类 + 通讯录筛选 + 环境切换 + 添加朋友（医美定制）+ 通讯录列表刷新 + 群发模块主流程 + 选择好友CRM面板</p>
+
+<!-- 流程图1：聊天列表筛选流转 -->
+<h2>1. 聊天列表筛选流转</h2>
+<p class="desc">聊天列表通过多维度交集筛选：左栏消息类型(单选) x 渠道分类(单选) x 右栏人设号(可选) x 漏斗筛选(等级/状态/类型/第一需求)。最终结果 = 消息类型 ∩ 渠道 ∩ 人设号 ∩ 漏斗。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    A[用户打开聊天列表] --> B[左栏筛选面板展示]
+    B --> C[维度一：消息类型 - 6项单选]
+    B --> D[维度二：渠道分类 - 单选]
+
+    C --> C1{选择消息类型}
+    C1 -->|消息| C2[未回 + 未聊 的并集]
+    C1 -->|未回| C3[最后一条是客户发的]
+    C1 -->|未聊| C4[人设号从未发过消息]
+    C1 -->|外联| C5[外联标签 单聊+群聊]
+    C1 -->|内部| C6[内部标签 仅单聊]
+    C1 -->|工作群| C7[内部标签 仅群聊]
+
+    D --> D1{选择渠道}
+    D1 -->|全渠道| D2[右栏不弹出 - 显示所有渠道聊天]
+    D1 -->|具体渠道| D3[右栏弹出该渠道人设号列表]
+    D3 --> D4{是否选择具体人设号}
+    D4 -->|否 - 仅选渠道| D5[显示该渠道全部聊天]
+    D4 -->|是 - 选具体账号| D6[仅显示该账号的聊天]
+
+    C2 --> E[消息类型筛选结果]
+    C3 --> E
+    C4 --> E
+    C5 --> E
+    C6 --> E
+    C7 --> E
+
+    D2 --> F[渠道筛选结果]
+    D5 --> F
+    D6 --> F
+
+    E --> G[取交集: 消息类型 ∩ 渠道/人设号]
+    F --> G
+
+    G --> H{是否启用漏斗筛选}
+    H -->|否| I[直接展示聊天列表]
+    H -->|是| J[漏斗筛选: 等级/状态/类型/第一需求]
+    J --> K[最终结果 = 交集 ∩ 漏斗条件]
+    K --> I
+
+    style A fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style C1 fill:#fff3e0,stroke:#e65100,color:#333
+    style D1 fill:#fff3e0,stroke:#e65100,color:#333
+    style D4 fill:#fff3e0,stroke:#e65100,color:#333
+    style H fill:#fff3e0,stroke:#e65100,color:#333
+    style G fill:#e3f2fd,stroke:#1565c0,color:#333
+    style K fill:#e3f2fd,stroke:#1565c0,color:#333
+    style I fill:#e8f5e9,stroke:#2e7d32,color:#333
+</pre>
+</div>
+
+<!-- 流程图2：客户消息分类逻辑 -->
+<h2>2. 客户消息分类逻辑</h2>
+<p class="desc">聊天右上角标签决定归属：客户/A/B/C/D级归入客户消息，外联/内部归入工作消息。"内部"标签按聊天类型拆分为两个入口：单聊归"内部"，群聊归"工作群"。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    A[一条聊天记录] --> B{查看聊天标签}
+
+    B -->|客户 / A级 / B级 / C级 / D级| C[归属: 客户消息]
+    B -->|外联| D[归属: 工作消息 - 外联]
+    B -->|内部| E{判断聊天类型}
+
+    E -->|单聊| F[归属: 工作消息 - 内部]
+    E -->|群聊| G[归属: 工作消息 - 工作群]
+
+    C --> H{客户消息子分类}
+    H -->|消息| I[未回 + 未聊 的并集 - 所有需处理的]
+    H -->|未回| J[最后一条消息是客户发的 - 销售未回复]
+    H -->|未聊| K[该人设号从未在此聊天中发过消息]
+
+    I --> L[包含: 单聊 + 群聊]
+    J --> L
+    K --> L
+
+    D --> M[包含: 单聊 + 群聊]
+    F --> N[仅包含: 单聊]
+    G --> O[仅包含: 群聊]
+
+    style A fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style B fill:#fff3e0,stroke:#e65100,color:#333
+    style E fill:#fff3e0,stroke:#e65100,color:#333
+    style H fill:#fff3e0,stroke:#e65100,color:#333
+    style C fill:#e3f2fd,stroke:#1565c0,color:#333
+    style D fill:#e3f2fd,stroke:#1565c0,color:#333
+    style F fill:#e3f2fd,stroke:#1565c0,color:#333
+    style G fill:#e3f2fd,stroke:#1565c0,color:#333
+    style I fill:#fff3e0,stroke:#e65100,color:#333
+</pre>
+</div>
+
+<!-- 流程图3：通讯录筛选流程 -->
+<h2>3. 通讯录筛选流程</h2>
+<p class="desc">通讯录筛选与聊天页共用左栏筛选面板(消息类型 x 渠道分类)，额外增加漏斗筛选维度：分配状态、添加时间、项目。最终结果为所有条件的交集。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    A[用户打开通讯录页] --> B[左栏筛选面板展示]
+
+    B --> C[维度一：消息类型 - 6项单选]
+    B --> D[维度二：渠道分类 - 单选]
+
+    C --> C1[选择消息类型筛选]
+    D --> D1{选择渠道}
+    D1 -->|全渠道| D2[不弹出人设号列表]
+    D1 -->|具体渠道| D3[右栏弹出人设号 - 可选具体账号]
+
+    C1 --> E[消息类型筛选结果]
+    D2 --> F[渠道筛选结果]
+    D3 --> F
+
+    E --> G[取交集: 消息类型 ∩ 渠道/人设号]
+    F --> G
+
+    G --> H{是否启用漏斗筛选}
+    H -->|否| I[直接展示联系人列表]
+    H -->|是| J[漏斗维度选择]
+
+    J --> J1[分配状态筛选]
+    J --> J2[添加时间筛选]
+    J --> J3[项目筛选]
+
+    J1 --> K[漏斗条件交集]
+    J2 --> K
+    J3 --> K
+
+    K --> L[最终结果 = 左栏交集 ∩ 漏斗条件]
+    L --> I
+
+    style A fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style D1 fill:#fff3e0,stroke:#e65100,color:#333
+    style H fill:#fff3e0,stroke:#e65100,color:#333
+    style G fill:#e3f2fd,stroke:#1565c0,color:#333
+    style L fill:#e3f2fd,stroke:#1565c0,color:#333
+    style I fill:#e8f5e9,stroke:#2e7d32,color:#333
+</pre>
+</div>
+
+<!-- 流程图4：环境切换流程 -->
+<h2>4. 环境切换流程</h2>
+<p class="desc">登录时后端返回用户关联的企业列表。单企业隐藏切换按钮，多企业在导航栏底部显示切换按钮，点击弹出气泡选择目标企业。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    A[用户登录成功] --> B[后端返回企业列表]
+    B --> C{企业数量判断}
+
+    C -->|仅1个企业| D[隐藏环境切换按钮]
+    D --> E[直接进入该企业环境]
+
+    C -->|多个企业| F[导航栏底部显示环境切换按钮]
+    F --> G[默认进入上次使用的企业]
+
+    G --> H[用户点击切换按钮]
+    H --> I[弹出气泡选择框]
+    I --> J[展示所有可切换企业列表]
+    J --> K{选择目标企业}
+
+    K -->|选择当前企业| L[关闭气泡 - 无操作]
+    K -->|选择其他企业| M[切换到目标企业环境]
+    M --> N[重新加载该企业的聊天/通讯录数据]
+    N --> O[UI主题可能随企业变化]
+    O --> P[切换完成 - 进入新环境]
+
+    style A fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style C fill:#fff3e0,stroke:#e65100,color:#333
+    style K fill:#fff3e0,stroke:#e65100,color:#333
+    style I fill:#e3f2fd,stroke:#1565c0,color:#333
+    style M fill:#e3f2fd,stroke:#1565c0,color:#333
+    style P fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style D fill:#f5f5f5,stroke:#666,color:#333
+    style L fill:#f5f5f5,stroke:#666,color:#333
+</pre>
+</div>
+
+<!-- 流程图5：添加朋友流程（医美定制） -->
+<h2>5. 添加朋友流程（医美定制）</h2>
+<p class="desc">从"+"号下拉、通讯录入口、名片转介绍、群内添加四种入口进入。共3步：选人设号 → 搜索目标用户 → 填写艺星医美定制表单（5字段：打招呼/卡号/第一需求/开发人/备注）。与碎银通用版相比删除5个电商分销字段，新增2个医美字段，"邀请销售"重命名为"开发人"。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    A[入口] --> A1[+号下拉/通讯录]
+    A --> A2[名片转介绍 fromCard]
+    A --> A3[群内添加 fromGroup]
+
+    A1 --> B[Step1: 选择人设号]
+    A2 --> D[Step3: 申请添加朋友表单]
+    A3 --> D
+
+    B --> C[Step2: 搜索目标用户]
+    C --> D
+
+    D --> F1[1. 打招呼内容 textarea]
+    D --> F2[2. 卡号 text - 通过后带到 cardNo]
+    D --> F3[3. 第一需求 select - 17项医美需求]
+    D --> F4[4. 开发人 search - 默认当前操作人]
+    D --> F5[5. 备注 text]
+
+    A2 -.预填介绍人到备注.-> F5
+    A3 -.预填群打招呼.-> F1
+
+    F1 --> G[确定提交]
+    F2 --> G
+    F3 --> G
+    F4 --> G
+    F5 --> G
+
+    G --> H[发送添加申请]
+    H --> I[对方通过后建档]
+    I --> J[卡号/第一需求/开发人 自动带到右侧信息栏]
+
+    style A fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style D fill:#fff3e0,stroke:#e65100,color:#333
+    style F2 fill:#ffe0b2,stroke:#e65100,color:#333
+    style F3 fill:#ffe0b2,stroke:#e65100,color:#333
+    style F4 fill:#ffe0b2,stroke:#e65100,color:#333
+    style J fill:#e8f5e9,stroke:#2e7d32,color:#333
+</pre>
+</div>
+
+<!-- 流程图6：多选消息+框选批量转发流程 -->
+<h2>6. 多选消息 + 框选批量转发流程</h2>
+<p class="desc">支持两种入口进入多选：① 右键菜单"多选"；② 在消息区空白处（不在气泡上）拖动鼠标"框选"。进入后消息左侧显示勾选框，可单点勾选/追加框选/选到这里，底部操作栏支持逐条转发/合并转发/添加话术。与碎银同步。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    A1[右键点击消息气泡] --> B1[弹出右键菜单]
+    B1 --> C1[选择多选]
+    A2[消息区空白处<br/>按下左键拖动] --> B2{拖距 ≥ 4px?}
+    B2 -->|否| X1[视为普通点击<br/>不触发]
+    B2 -->|是| C2[拖出淡绿半透明矩形框]
+    C2 --> C3[相交消息实时高亮<br/>系统消息不参与]
+    C3 --> C4[松手]
+    C4 --> C5{命中消息?}
+    C5 -->|无| X1
+    C5 -->|有| D
+    C1 --> D[消息区域进入多选模式]
+    D --> E[每条消息左侧显示勾选框<br/>命中消息自动勾选]
+    E --> F{用户操作}
+    F -->|点击勾选框| G[勾选/取消单条消息]
+    G --> F
+    F -->|右键 选到这里| H[从当前到目标消息全部选中]
+    H --> F
+    F -->|空白处再次框选| H2[追加命中消息到已选集合]
+    H2 --> F
+    F -->|底部操作栏| I{选择操作}
+    I -->|逐条转发| J[选择目标聊天]
+    J --> K[逐条发送选中消息到目标聊天]
+    I -->|合并转发| L[选择目标聊天]
+    L --> M[合并为一条转发消息发送]
+    I -->|添加话术| AS[收集选中消息<br/>打开话术面板→私有→添加]
+    I -->|取消多选| N[退出多选模式]
+    N --> O[恢复输入区域]
+    K --> O
+    M --> O
+    AS --> O
+
+    style A2 fill:#e8f5e9,stroke:#07c160,color:#333
+    style C2 fill:#e8f5e9,stroke:#07c160,color:#333
+    style C3 fill:#e8f5e9,stroke:#07c160,color:#333
+    style D fill:#e3f2fd,stroke:#1565c0,color:#333
+    style H fill:#fff3e0,stroke:#e65100,color:#333
+    style H2 fill:#fff3e0,stroke:#e65100,color:#333
+    style K fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style M fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style N fill:#f5f5f5,stroke:#666,color:#333
+    style X1 fill:#f5f5f5,stroke:#999,color:#666
+</pre>
+</div>
+
+<!-- 流程图7：通讯录列表刷新流程 -->
+<h2>7. 通讯录列表刷新流程</h2>
+<p class="desc">通讯录列表不自动刷新排序，避免管理者视角下列表跳动。新消息到达时顶部出现提示条，用户主动点击后刷新排序。从其他 tab 切回时恢复之前状态，朋友圈弹窗叠加显示不影响通讯录。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    A[用户在通讯录页面] --> B{触发事件}
+
+    B -->|新消息到达| C[顶部提示条出现<br/>「有新消息了，点击刷新排序」]
+    C --> D{用户操作}
+    D -->|点击提示条| E[列表刷新排序]
+    E --> F[提示条消失]
+    F --> G[toast 提示「已刷新排序」]
+    G --> H[用户继续浏览]
+    D -->|忽略提示条| I[列表保持当前排序不变<br/>提示条持续显示]
+    I --> D
+
+    B -->|从其他 tab 切回通讯录| J[不刷新列表]
+    J --> K[恢复之前选中的联系人]
+    K --> L[恢复之前的滚动位置]
+    L --> H
+
+    B -->|点击朋友圈图标| M[弹窗叠加显示<br/>不跳转页面]
+    M --> N{用户操作}
+    N -->|关闭弹窗| O[通讯录列表不受影响<br/>选中状态 + 滚动位置保持]
+    O --> H
+
+    style A fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style B fill:#fff3e0,stroke:#e65100,color:#333
+    style D fill:#fff3e0,stroke:#e65100,color:#333
+    style N fill:#fff3e0,stroke:#e65100,color:#333
+    style C fill:#e3f2fd,stroke:#1565c0,color:#333
+    style E fill:#e3f2fd,stroke:#1565c0,color:#333
+    style G fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style H fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style I fill:#f5f5f5,stroke:#666,color:#333
+    style J fill:#f5f5f5,stroke:#666,color:#333
+    style M fill:#e3f2fd,stroke:#1565c0,color:#333
+    style O fill:#f5f5f5,stroke:#666,color:#333
+</pre>
+</div>
+
+<!-- 流程图8：群发模块主流程 -->
+<h2>8. 群发模块主流程</h2>
+<p class="desc">销售从导航栏进入群发模块，查看历史列表（三块分组排序+表头筛选），创建新群发任务（多版本轮流发+立即/定时），提交后回到列表看到新记录。基础流程与碎银100%复用，选择好友面板为艺星独有。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Nav[导航栏·群发] -->|点击| Panel[打开群发面板 全屏]
+    Panel --> List[列表视图]
+
+    List --> Sort{三块分组排序}
+    Sort --> G1[①进行态 发送中+暂停中<br/>按实际时间DESC]
+    Sort --> G2[②待发布<br/>按设定时间ASC]
+    Sort --> G3[③已完成<br/>按实际时间DESC]
+
+    List --> TopBar[顶部操作栏]
+    TopBar --> BtnCreate[+创建群发]
+    TopBar --> BtnAllLog[全部记录]
+    BtnAllLog --> AllLogModal[800x600审计日志弹窗]
+
+    List --> Header[表头筛选]
+    Header --> FCreator[创建人 搜索+单选+高亮]
+    Header --> FStatus[状态 多选勾选+确定]
+    FCreator --> ReRender[重渲染列表]
+    FStatus --> ReRender
+
+    List --> RowAction{行操作}
+    RowAction -->|待发布| Editable[编辑 打开创建视图]
+    RowAction -->|非待发布| ViewOnly[查看 打开预览]
+    RowAction --> Delete[删除 二次确认]
+    RowAction --> TaskLog[记录 单任务历史弹窗]
+    RowAction --> Preview[内容预览 多版本多消息]
+    RowAction --> Stats[统计 导出Excel]
+
+    BtnCreate --> Create[创建视图]
+    Create --> S1[段一 基础信息<br/>名称+选友CRM面板+排除已聊天胶囊]
+    Create --> S2[段二 群发内容<br/>多版本无限量+话术富文本+9按钮工具栏]
+    Create --> S3[段三 发送设置<br/>立即发送/定时发送胶囊]
+
+    S1 -->|点击选择好友| CRM[打开CRM筛选面板<br/>→ 见流程图9]
+    S2 --> Tools[图片/视频/公众号/商品/小程序<br/>资料库/群发昵称变量/表情/消息分隔]
+    S3 -->|定时| Picker[wx-picker选时间]
+
+    Create --> Submit{确定创建}
+    Submit -->|校验通过| AddRow[unshift到列表]
+    AddRow --> LogWrite[写入审计日志]
+    LogWrite --> BackList[返回列表]
+    BackList --> SortAgain[重新分组排序]
+    SortAgain --> List
+
+    style Panel fill:#e8f5e9,stroke:#07c160,color:#333
+    style G1 fill:#f0f4fa,stroke:#576b95,color:#333
+    style G2 fill:#f5f5f5,stroke:#999,color:#333
+    style G3 fill:#eaf8ed,stroke:#07c160,color:#333
+    style Submit fill:#fff3e0,stroke:#e65100,color:#333
+    style Tools fill:#e3f2fd,stroke:#1565c0,color:#333
+    style CRM fill:#fff3e0,stroke:#e65100,color:#333
+</pre>
+</div>
+
+<!-- 流程图9：选择好友CRM面板流程（艺星独有） -->
+<h2>9. 选择好友CRM面板流程（艺星独有）</h2>
+<p class="desc">艺星有近百万好友，需通过精细CRM筛选表格选择群发对象。包含21项筛选条件（可收起/展开）、地区三级级联（省→市→区）、渠道二级多选级联、wxDatePicker日期选择、好友列表分页表格。此功能不与碎银等其他环境共享。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry[创建群发·段一<br/>点击 选择好友] --> Open[打开CRM面板<br/>90vw×88vh 模态弹窗]
+
+    Open --> Filters[筛选区 21项<br/>默认展开 可收起]
+    Filters --> Toggle{展开/收起}
+    Toggle -->|收起| Show2Row[只显示前2行8项]
+    Toggle -->|展开| ShowAll[显示全部21项]
+
+    Filters --> DateFilter[日期筛选 ×5]
+    DateFilter --> WxPicker[复用wxDatePicker<br/>双月日历·微信风格]
+
+    Filters --> SelectFilter[下拉筛选 ×10]
+    SelectFilter --> CustomDrop[自定义dropdown<br/>白底+hover灰+选中绿]
+
+    Filters --> RegionFilter[地区筛选]
+    RegionFilter --> Cascade3[三级级联面板<br/>省→市→区 radio单选]
+    Cascade3 --> Province[左列 23省]
+    Province -->|选择| City[中列 市列表]
+    City -->|选择| District[右列 区列表]
+    District -->|选择| RegionDone[显示选中地区文本]
+
+    Filters --> ChannelFilter[渠道筛选]
+    ChannelFilter --> Cascade2[二级级联面板<br/>渠道→账号 checkbox多选]
+    Cascade2 --> Channel[左列 5渠道]
+    Channel -->|选择| Accounts[右列 账号列表<br/>checkbox多选]
+    Accounts --> ChannelDone[显示已选渠道+数量]
+
+    Filters --> BtnSearch[查询按钮]
+    BtnSearch --> Query[筛选好友列表]
+    Query --> Table[好友表格<br/>全选+昵称+名称+信息+开发人+状态+账号+添加时间]
+
+    Table --> Check[勾选好友 checkbox]
+    Check --> Counter[底部已选X人]
+
+    Table --> Paging[分页 100/200/500条<br/>共98万+ 页码跳转]
+
+    Open --> BtnCancel[取消]
+    BtnCancel --> Close[关闭面板 清空选择]
+
+    Open --> BtnConfirm[确认]
+    BtnConfirm --> Return[返回创建视图<br/>回显已选X人]
+
+    style Open fill:#e8f5e9,stroke:#07c160,color:#333
+    style Cascade3 fill:#fff3e0,stroke:#e65100,color:#333
+    style Cascade2 fill:#fff3e0,stroke:#e65100,color:#333
+    style WxPicker fill:#e3f2fd,stroke:#1565c0,color:#333
+    style CustomDrop fill:#e3f2fd,stroke:#1565c0,color:#333
+    style BtnConfirm fill:#e8f5e9,stroke:#07c160,color:#333
+</pre>
+</div>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    flowchart: {
+      useMaxWidth: true,
+      htmlLabels: true,
+      curve: 'basis'
+    }
+  });
+</script>
+</body>
+</html>

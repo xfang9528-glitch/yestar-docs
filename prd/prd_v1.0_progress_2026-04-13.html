@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>艺星医美PC端 PRD v1.0 — 开发进度跟踪</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #333; background: #f8f9fa; line-height: 1.6; }
+
+  .toc { position: fixed; left: 0; top: 0; width: 260px; height: 100vh; background: #fff; border-right: 1px solid #e0e0e0; padding: 20px 0; overflow-y: auto; z-index: 100; }
+  .toc h3 { padding: 12px 20px; font-size: 14px; color: #333; border-bottom: 1px solid #eee; margin-bottom: 8px; }
+  .toc a { display: block; padding: 5px 20px; font-size: 13px; color: #666; text-decoration: none; border-left: 3px solid transparent; transition: all 0.15s; }
+  .toc a:hover { color: #07c160; background: #f5f5f5; }
+  .toc a.active { color: #07c160; border-left-color: #07c160; background: #f0faf4; font-weight: 500; }
+  .toc .sub { padding-left: 36px; font-size: 12px; }
+  .toc .sub2 { padding-left: 48px; font-size: 11px; color: #999; }
+
+  .main { margin-left: 260px; max-width: 1060px; padding: 72px 40px 80px; }
+  h1 { font-size: 28px; font-weight: 600; margin-bottom: 8px; color: #1a1a1a; }
+  .subtitle { font-size: 14px; color: #999; margin-bottom: 32px; }
+  h2 { font-size: 20px; font-weight: 600; color: #1a1a1a; margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 2px solid #07c160; }
+  h3 { font-size: 16px; font-weight: 500; color: #333; margin: 28px 0 12px; }
+  h4 { font-size: 14px; font-weight: 500; color: #555; margin: 20px 0 8px; }
+  h5 { font-size: 13px; font-weight: 500; color: #666; margin: 14px 0 6px; }
+  p { margin-bottom: 12px; font-size: 14px; }
+  ul, ol { margin: 8px 0 16px 20px; font-size: 14px; }
+  li { margin-bottom: 6px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 13px; }
+  th { background: #f5f5f5; font-weight: 500; text-align: left; padding: 10px 12px; border: 1px solid #e0e0e0; white-space: nowrap; }
+  td { padding: 10px 12px; border: 1px solid #e0e0e0; vertical-align: top; }
+  tr:hover td { background: #fafafa; }
+
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .tag-green { background: #e8f5e9; color: #2e7d32; }
+  .tag-orange { background: #fff3e0; color: #e65100; }
+  .tag-blue { background: #e3f2fd; color: #1565c0; }
+  .tag-gray { background: #f5f5f5; color: #666; }
+  .tag-red { background: #fce4ec; color: #c62828; }
+
+  .highlight { background: #fffde7; border-left: 4px solid #ffc107; padding: 12px 16px; margin: 16px 0; font-size: 13px; border-radius: 0 4px 4px 0; }
+  .highlight-green { background: #f0faf4; border-left: 4px solid #07c160; padding: 12px 16px; margin: 16px 0; font-size: 13px; border-radius: 0 4px 4px 0; }
+  .highlight-blue { background: #e8f4fd; border-left: 4px solid #2196f3; padding: 12px 16px; margin: 16px 0; font-size: 13px; border-radius: 0 4px 4px 0; }
+  .highlight-red { background: #fef0f0; border-left: 4px solid #f44336; padding: 12px 16px; margin: 16px 0; font-size: 13px; border-radius: 0 4px 4px 0; }
+
+  .version-bar { position: fixed; top: 0; left: 260px; right: 0; height: 48px; background: #fff; border-bottom: 1px solid #e0e0e0; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; z-index: 99; }
+  .version-bar .title { font-size: 14px; font-weight: 500; }
+
+  code { background: #f5f5f5; padding: 1px 6px; border-radius: 3px; font-size: 12px; color: #e74c3c; font-family: 'SF Mono', Monaco, Consolas, monospace; }
+
+  /* ========== 进度条样式 ========== */
+  .progress-cell { min-width: 110px; }
+  .progress-bar { display: flex; align-items: center; gap: 6px; }
+  .progress-track { flex: 1; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; min-width: 50px; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+  .progress-text { font-size: 12px; font-weight: 600; min-width: 36px; text-align: right; }
+
+  .p100 .progress-fill { background: #43a047; width: 100%; }
+  .p100 .progress-text { color: #43a047; }
+  .p90 .progress-fill { background: #66bb6a; width: 90%; }
+  .p90 .progress-text { color: #66bb6a; }
+  .p80 .progress-fill { background: #9ccc65; width: 80%; }
+  .p80 .progress-text { color: #9ccc65; }
+  .p70 .progress-fill { background: #cddc39; width: 70%; }
+  .p70 .progress-text { color: #9e9d24; }
+  .p60 .progress-fill { background: #ffca28; width: 60%; }
+  .p60 .progress-text { color: #f9a825; }
+  .p50 .progress-fill { background: #ffa726; width: 50%; }
+  .p50 .progress-text { color: #e65100; }
+  .p30 .progress-fill { background: #ff7043; width: 30%; }
+  .p30 .progress-text { color: #d84315; }
+  .p0 .progress-fill { background: #ef5350; width: 0%; }
+  .p0 .progress-text { color: #c62828; }
+
+  /* 总览仪表盘 */
+  .dashboard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 20px 0 32px; }
+  .dash-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 16px 20px; text-align: center; }
+  .dash-card .num { font-size: 32px; font-weight: 700; }
+  .dash-card .label { font-size: 13px; color: #999; margin-top: 4px; }
+  .dash-green .num { color: #43a047; }
+  .dash-orange .num { color: #e65100; }
+  .dash-red .num { color: #c62828; }
+  .dash-blue .num { color: #1565c0; }
+
+  .flow-box { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 20px; margin: 16px 0; }
+  .flow-step { display: flex; align-items: flex-start; margin-bottom: 16px; }
+  .flow-num { width: 28px; height: 28px; background: #07c160; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; margin-right: 12px; margin-top: 2px; }
+  .flow-content { flex: 1; }
+  .flow-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .flow-desc { font-size: 13px; color: #666; }
+</style>
+</head>
+<body>
+
+<div class="version-bar">
+  <span class="title">艺星医美PC端 PRD v1.0 — 开发进度跟踪（2026-04-13）</span>
+</div>
+
+<nav class="toc">
+  <h3>目录导航</h3>
+  <a href="#summary">总览仪表盘</a>
+  <a href="#feat-window">4.1 窗口框架</a>
+  <a href="#feat-nav">4.2 左侧导航栏</a>
+  <a href="#feat-filter">4.3 左侧弹出筛选栏</a>
+  <a class="sub" href="#feat-filter-msg">4.3.1 消息类型筛选</a>
+  <a class="sub" href="#feat-filter-channel">4.3.2 渠道分类筛选</a>
+  <a class="sub" href="#feat-filter-persona">4.3.3 右栏人设号列表</a>
+  <a href="#feat-funnel-chat">4.4 漏斗筛选（聊天页）</a>
+  <a href="#feat-funnel-contacts">4.5 漏斗筛选（通讯录页）</a>
+  <a href="#feat-chatlist">4.6 聊天列表</a>
+  <a class="sub" href="#feat-add-friend">4.6.1 添加朋友表单</a>
+  <a href="#feat-chatwindow">4.7 聊天窗口</a>
+  <a href="#feat-input">4.8 输入区域与工具栏</a>
+  <a href="#feat-sidebar">4.9 右侧信息栏</a>
+  <a href="#feat-contacts">4.10 通讯录模块</a>
+  <a href="#feat-env-switch">4.11 环境切换机制</a>
+  <a href="#feat-broadcast">4.12 群发模块</a>
+  <a href="#feat-moments">6.9 朋友圈模块</a>
+  <a href="#exceptions">八、异常与边界处理</a>
+  <a href="#roadmap">九、未来演进规划</a>
+</nav>
+
+<div class="main">
+
+<!-- ==================== 总览 ==================== -->
+<section id="summary">
+<h1>艺星医美PC端 — 开发进度跟踪</h1>
+<p class="subtitle">基于 PRD v1.0（2026-04-13）与代码库自动对比生成</p>
+
+<div class="dashboard">
+  <div class="dash-card dash-green"><div class="num">72</div><div class="label">已完成（100%）</div></div>
+  <div class="dash-card dash-orange"><div class="num">11</div><div class="label">部分完成（30-90%）</div></div>
+  <div class="dash-card dash-red"><div class="num">8</div><div class="label">未开始（0%）</div></div>
+  <div class="dash-card dash-blue"><div class="num">79%</div><div class="label">总体完成度</div></div>
+</div>
+</section>
+
+<!-- ==================== 4.1 窗口框架 ==================== -->
+<section id="feat-window">
+<h2>4.1 窗口框架</h2>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr>
+    <td>四栏布局</td>
+    <td>导航栏(68px) + 聊天列表(260px可拖拽) + 聊天窗口(flex) + 信息栏(320px)</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td class="progress-cell"><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>标题栏</td>
+    <td>自定义标题栏，高度32px，背景 <code>#f0f0f0</code>，显示应用名称</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td class="progress-cell"><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>窗口控制按钮</td>
+    <td>置顶（Pin图标）、最小化、最大化、关闭</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td class="progress-cell"><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>拖拽移动</td>
+    <td>标题栏区域支持拖拽移动窗口（DragToMoveArea）</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td class="progress-cell"><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>关闭按钮交互</td>
+    <td>关闭按钮 hover 时背景变红色 <code>#e74c3c</code>，图标变白色</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td class="progress-cell"><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+</table>
+</section>
+
+<!-- ==================== 4.2 导航栏 ==================== -->
+<section id="feat-nav">
+<h2>4.2 左侧导航栏</h2>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr>
+    <td>导航栏布局</td><td>宽度68px，背景 <code>#e9e9e9</code>，垂直排列，固定不可收缩</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>头像 + 状态</td><td>顶部头像，状态点显示在头像右下角（在线/忙碌/离开/离线）</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>聊天入口</td><td>激活态绿色填充图标（message-circle），含未读消息红色徽章</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>通讯录入口</td><td>人形图标（users），点击切换到通讯录页面</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>发现入口</td><td>指南针图标（compass）</td>
+    <td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>我的入口</td><td>用户图标（user）</td>
+    <td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>群发入口</td><td>纸飞机图标（send）</td>
+    <td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>回访入口</td><td>人+勾图标（user-check）——导航图标已注册，但回访模块 UI 未完成</td>
+    <td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p30"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">30%</span></div></td>
+  </tr>
+  <tr>
+    <td>环境切换</td><td>底部环境切换按钮，多环境时显示，单环境时隐藏</td>
+    <td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>设置</td><td>底部三横线图标（menu），点击打开设置弹窗</td>
+    <td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>Yestar Logo</td><td>导航栏底部设置按钮下方展示 Yestar logo</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>图标尺寸</td><td>导航图标统一 28x28px，图标项 40x40px 点击区域，hover 带轻微背景</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+</table>
+</section>
+
+<!-- ==================== 4.3 左侧弹出筛选栏 ==================== -->
+<section id="feat-filter">
+<h2>4.3 左侧弹出筛选栏（艺星独有）</h2>
+<div class="highlight-red"><strong>艺星独有功能</strong>：筛选面板从聊天列表左侧推开，分为左栏（筛选维度）和右栏（人设账号列表）。</div>
+
+<h4 id="feat-filter-msg">4.3.1 消息类型（6项单选互斥）</h4>
+<h5>客户消息</h5>
+<table>
+  <tr><th>选项</th><th>定义</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr>
+    <td><strong>消息</strong></td><td>未回 + 未聊 的并集</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td><strong>未回</strong></td><td>最后一条消息是客户发的，销售未回复</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td><strong>未聊</strong></td><td>该人设号从未在此聊天中发过任何消息</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+</table>
+<h5>工作消息</h5>
+<table>
+  <tr><th>选项</th><th>定义</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr>
+    <td><strong>外联</strong></td><td>标签为"外联"的聊天</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td><strong>内部</strong></td><td>标签为"内部"的单聊</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td><strong>工作群</strong></td><td>标签为"内部"的群聊</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+</table>
+
+<h4 id="feat-filter-channel">4.3.2 渠道分类（单选）</h4>
+<table>
+  <tr><th>选项</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr>
+    <td><strong>全渠道</strong></td><td>显示所有渠道的聊天，右栏不弹出人设号列表</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>代运营 / 抖音IP / 自媒体 / 小红书 / 电商</td><td>5大渠道分类</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>红点逻辑</td><td>渠道选项旁红点表示该渠道下有未读消息</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p80"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">80%</span></div></td>
+  </tr>
+</table>
+
+<h4 id="feat-filter-persona">4.3.3 右栏人设号列表</h4>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr>
+    <td>人设号列表展示</td><td>选择具体渠道后，右栏展示该渠道下所有人设账号</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>点击账号过滤</td><td>点击某个账号后，聊天列表进一步过滤为该账号的聊天</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+</table>
+</section>
+
+<!-- ==================== 4.4 漏斗筛选（聊天页） ==================== -->
+<section id="feat-funnel-chat">
+<h2>4.4 漏斗筛选（聊天页）</h2>
+<table>
+  <tr><th>筛选维度</th><th>选项</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr>
+    <td>等级</td><td>A级 / B级 / C级 / D级</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>状态</td><td>未上门 / 到院 / 成交</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>类型</td><td>单聊 / 群聊</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>第一需求</td><td>17项（带搜索）</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+</table>
+</section>
+
+<!-- ==================== 4.5 漏斗筛选（通讯录页） ==================== -->
+<section id="feat-funnel-contacts">
+<h2>4.5 漏斗筛选（通讯录页）</h2>
+<table>
+  <tr><th>筛选维度</th><th>选项</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr>
+    <td>分配状态</td><td>已分配 / 未分配</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>添加时间</td><td>今天 / 最近3天 / 最近7天 / 最近30天 / 自定义日期</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>项目</td><td>动态列表，按医美项目类型筛选</td>
+    <td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+</table>
+</section>
+
+<!-- ==================== 4.6 聊天列表 ==================== -->
+<section id="feat-chatlist">
+<h2>4.6 聊天列表</h2>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr>
+    <td>列表面板</td><td>宽度260px（可拖拽调整），背景 <code>#e9e9e9</code></td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>搜索框</td><td><code>#dbdbdb</code> 背景，左侧搜索图标，placeholder "搜索"</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>头部统计</td><td>显示 "单聊 X/Y  群聊 X/Y"（当前人设号的活跃聊天数/总数）</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p0"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">0%</span></div></td>
+  </tr>
+  <tr>
+    <td>聊天项信息</td><td>头像 + 人设号标签（橘红色 <code>#e8613a</code>）+ 等级标签（红色）+ 昵称 + 最后消息预览 + 时间 + 未读红色徽章</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>撤回消息预览</td><td>列表摘要同步显示撤回提示</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>等级标签</td><td>A/B/C/D级，红色标签显示在聊天列表头像旁</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>状态标签下拉</td><td>聊天右上角标签下拉：置空 / 外联 / 内部 / A~D级</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p0"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">0%</span></div></td>
+  </tr>
+  <tr>
+    <td>置顶区</td><td>置顶聊天独立分组，标题"置顶"可点击折叠/展开</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>群头像</td><td>多成员头像九宫格拼图（微信风格）</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>右键菜单</td><td>置顶/取消置顶、标为已读/未读、消息免打扰、关闭聊天（红色文字）</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>筛选按钮</td><td>漏斗图标（filter），触发漏斗筛选</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>新增按钮（+）</td><td>下拉菜单：发起群聊、添加朋友</td>
+    <td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+</table>
+
+<h4 id="feat-add-friend">4.6.1 添加朋友表单（艺星医美定制）</h4>
+<div class="highlight-red"><strong>艺星独有简化</strong>：删除碎银通用的渠道/利益点/活动名/合作方/老客户字段，新增卡号和第一需求，"邀请销售"重命名为"开发人"。</div>
+<table>
+  <tr><th>字段</th><th>类型</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr>
+    <td>发送添加朋友申请</td><td>多行文本，打招呼内容</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>卡号</td><td>纯文本，艺星会员卡号</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>第一需求</td><td>下拉选择，17项医美需求</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>开发人</td><td>搜索选择，原"邀请销售"重命名</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>备注</td><td>纯文本，转介绍时预填</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>删除碎银通用字段</td><td>渠道/利益点/活动名/合作方/老客户 5 字段需移除</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p0"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">0%</span></div></td>
+  </tr>
+</table>
+</section>
+
+<!-- ==================== 4.7 聊天窗口 ==================== -->
+<section id="feat-chatwindow">
+<h2>4.7 聊天窗口</h2>
+<h4>聊天头部</h4>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr>
+    <td>联系人/群名称</td><td>显示当前聊天对象名称</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>人设号显示</td><td>名称旁显示人设号标签（橘红色 <code>#e8613a</code>）</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>群聊人设下拉切换</td><td>群聊时人设号变为下拉按钮，展开人设列表</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>设置按钮</td><td>竖三点图标，点击从右侧滑出聊天设置面板</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+  <tr>
+    <td>头部区域</td><td>高度50px，背景 <code>#f0f0f0</code>，底部分割线</td>
+    <td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td>
+  </tr>
+</table>
+
+<h4>消息区域</h4>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr><td>消息气泡</td><td>左右区分收发，发送方绿色、接收方白色</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>文本消息</td><td>普通文本内容显示</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>图片消息</td><td>缩略图展示，点击放大预览</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>语音消息</td><td>语音气泡显示时长和播放图标，下方自动展示语音转文字</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>视频消息</td><td>视频缩略图+播放按钮</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>小程序消息</td><td>小程序卡片展示</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>地图消息</td><td>定位卡片，显示位置缩略图和地址</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>表情消息</td><td>表情图标/表情包图片</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>文件消息</td><td>文件卡片，显示文件名+大小+图标</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>时间分割线</td><td>按时间间隔显示分割线</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>消息右键菜单</td><td>复制、转发、收藏、引用、多选 | 撤回、删除（红色）</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>多选模式</td><td>右键"多选"进入，底部操作栏：逐条转发 / 合并转发 / 添加话术 / 关闭</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>框选多选（批量转发）</td><td>空白处拖动出淡绿半透明矩形框，松手后自动进入多选模式并选中命中消息</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p0"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">0%</span></div></td></tr>
+  <tr><td>未选择状态</td><td>未选择聊天时显示居中灰色文字"Yestar"</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p80"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">80%</span></div></td></tr>
+</table>
+</section>
+
+<!-- ==================== 4.8 输入区域 ==================== -->
+<section id="feat-input">
+<h2>4.8 输入区域与工具栏</h2>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr><td>输入区域布局</td><td>背景 <code>#f5f5f5</code>，顶部分割线，上方可拖拽调整高度</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>富文本输入框</td><td>支持文字输入、图片粘贴内联</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>发送按钮</td><td>空时灰色，有内容时绿色 <code>#07c160</code>，Enter 发送</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>Enter发送 / Shift+Enter换行</td><td>键盘快捷键</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>Ctrl+V 粘贴图片内联</td><td>粘贴后输入框中显示为内联缩略图（高60px）</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>图文分离发送</td><td>输入框中的图片和文字在发送时拆分为独立消息</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p0"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">0%</span></div></td></tr>
+</table>
+
+<h4>工具栏按钮</h4>
+<table>
+  <tr><th>按钮</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr><td>表情</td><td>打开表情面板</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>话术</td><td>从右侧滑出话术库面板</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>截图</td><td>启动截图工具（screen_capturer）</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>相册</td><td>打开相册选择图片发送</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>资料库</td><td>打开资料库选择文件</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>快速备注</td><td>快速添加客户备注</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>转交</td><td>将当前聊天转交给其他销售</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+</table>
+</section>
+
+<!-- ==================== 4.9 右侧信息栏 ==================== -->
+<section id="feat-sidebar">
+<h2>4.9 右侧信息栏</h2>
+<div class="highlight-blue"><strong>医美行业定制</strong>：Grid两栏布局，信息密度高。</div>
+<table>
+  <tr><th>字段</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr><td>用户等级</td><td>A/B/C/D级，彩色标签展示</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>添加时间</td><td>好友添加日期</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>建档时间</td><td>客户建档日期</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>渠道</td><td>获客渠道（代运营/抖音IP/自媒体/小红书/电商）</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>群发称谓</td><td>群发消息时的称呼</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p80"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">80%</span></div></td></tr>
+  <tr><td>开发人</td><td>负责开发的销售姓名</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>客服经理</td><td>对应客服经理姓名</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>电话</td><td>带脱敏遮罩 + 小眼睛图标切换显示/隐藏</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>微信</td><td>带脱敏遮罩 + 小眼睛图标切换显示/隐藏</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>备注</td><td>自由文本备注</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>第一需求</td><td>客户主要需求（如：眼部整形）</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>第二需求</td><td>客户次要需求</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>第三需求</td><td>客户第三需求</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>医美史</td><td>有 / 无</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>最新预约</td><td>最近一次预约信息</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>照片区</td><td>客户照片展示区域，可添加照片</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>来自话术库/资料库 覆盖层</td><td>图片/视频消息左下角叠加来源标签</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>聊天设置面板点击外部关闭</td><td>点击面板外部区域关闭设置面板</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+</table>
+</section>
+
+<!-- ==================== 4.10 通讯录 ==================== -->
+<section id="feat-contacts">
+<h2>4.10 通讯录模块</h2>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr><td>好友列表</td><td>展示所有好友，包含头像、昵称、人设号标签、等级标签、最后消息时间</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>搜索框</td><td>搜索好友，匹配昵称、手机号、微信号</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>筛选面板</td><td>漏斗图标触发通讯录漏斗筛选</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>好友详情</td><td>点击好友后右侧展示完整信息（复用信息栏字段）</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>发起聊天</td><td>底部"发起聊天"按钮</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>转交</td><td>底部"转交"按钮</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>左侧筛选栏联动</td><td>通讯录页同样受左侧弹出筛选栏的筛选结果影响</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p80"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">80%</span></div></td></tr>
+  <tr><td>列表主动刷新（DR-016）</td><td>切回不刷新排序 + 顶部提示条"有新消息了，点击刷新排序" + 浅黄底橙色文字 + 滑入动画</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p0"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">0%</span></div></td></tr>
+  <tr><td>朋友圈弹窗叠加</td><td>通讯录朋友圈入口改为弹窗叠加（不跳转离开通讯录）</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p30"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">30%</span></div></td></tr>
+</table>
+</section>
+
+<!-- ==================== 4.11 环境切换 ==================== -->
+<section id="feat-env-switch">
+<h2>4.11 环境切换机制</h2>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr><td>多环境显示</td><td>多环境时导航栏底部显示环境切换按钮，点击弹出气泡切换</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>单环境隐藏</td><td>只有一个环境时按钮自动隐藏</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>气泡样式</td><td>白色背景气泡弹窗，带三角形指向触发按钮</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p80"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">80%</span></div></td></tr>
+</table>
+</section>
+
+<!-- ==================== 4.12 群发模块 ==================== -->
+<section id="feat-broadcast">
+<h2>4.12 群发模块</h2>
+
+<h4>4.12.1 模块定位</h4>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr><td>入口</td><td>左侧导航栏「群发」图标</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>面板形式</td><td>全屏面板覆盖主工作区</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>导航互通</td><td>群发面板打开时点击聊天/通讯录可返回</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+</table>
+
+<h4>4.12.2 列表视图</h4>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr><td>表格列（10列）</td><td>标题、群发内容、创建人、时间、排除已聊天、状态、进度条、统计、操作</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>状态（4种）</td><td>待发布/发送中/暂停中/已完成</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>操作按钮（按状态差异化）</td><td>编辑/删除/记录/暂停/取消/继续/查看/导出</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>分页</td><td>10/20/50条/页，页码导航</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>表头筛选</td><td>创建人（搜索单选）、状态（勾选多选）</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p80"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">80%</span></div></td></tr>
+  <tr><td>创建群发按钮</td><td>绿色主按钮</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>全部记录按钮</td><td>打开审计日志弹窗</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+</table>
+
+<h4>4.12.3 创建/编辑视图</h4>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr><td>基础信息</td><td>群发名称、选择好友、排除已聊天用户</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>群发内容</td><td>多版本轮流发、富文本编辑器、+添加版本</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>发送设置</td><td>立即发送/定时发送，日期时间选择器</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+</table>
+
+<h4>4.12.4 选择好友面板（艺星独有）</h4>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr><td>筛选区（21项）</td><td>添加日期/建档日期/开发人/客服经理/地区三级级联/渠道二级多选/等级/状态/需求等</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>好友表格</td><td>复选框+微信昵称+好友名称+基本信息+开发人+好友状态+所在账号+添加时间</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>分页</td><td>100/200/500条/页，98万+条，页码跳转</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>底部操作</td><td>已选人数、取消、确认</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+</table>
+
+<h4>4.12.5 辅助弹窗</h4>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr><td>全部记录弹窗</td><td>操作审计日志</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>单任务记录弹窗</td><td>该任务的操作历史</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>内容预览弹窗</td><td>展示多版本多消息内容</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+</table>
+</section>
+
+<!-- ==================== 6.9 朋友圈模块 ==================== -->
+<section id="feat-moments">
+<h2>6.9 朋友圈模块</h2>
+
+<h4>自己朋友圈聚合视图</h4>
+<table>
+  <tr><th>功能点</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr><td>入口</td><td>封面图上"自己头像"，点击进入个人朋友圈面板</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>时间轴 meta 行</td><td>发布状态徽章 + 点赞数 + 评论数 + 时间 + 删除按钮</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p80"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">80%</span></div></td></tr>
+  <tr><td>5种发布状态rollup</td><td>published / pending / partial / failed / scheduled 规则计算</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p60"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">60%</span></div></td></tr>
+  <tr><td>发布状态气泡</td><td>hover预览 + click钉住，展示每个人设号独立状态</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p0"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">0%</span></div></td></tr>
+  <tr><td>钉住态-失败行展开+重发</td><td>展开失败原因 + 重发按钮</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p0"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">0%</span></div></td></tr>
+  <tr><td>详情页按人设号分组展示互动</td><td>每个人设号作为一组，header显示赞/评论数</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p60"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">60%</span></div></td></tr>
+  <tr><td>评论回复 persona 锁定</td><td>点击回复图标时输入区锁定到该评论所在人设号</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p0"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">0%</span></div></td></tr>
+  <tr><td>信息流列表页回复锁定</td><td>好友评论 hover 出"回复"按钮 + 锁定态对齐详情页</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p0"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">0%</span></div></td></tr>
+  <tr><td>标题栏滚动态</td><td>默认透明白字 → 滚过封面图后白底深字 + backdrop-blur，0.2s过渡</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p0"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">0%</span></div></td></tr>
+</table>
+</section>
+
+<!-- ==================== 八、异常与边界处理 ==================== -->
+<section id="exceptions">
+<h2>八、异常与边界处理</h2>
+<table>
+  <tr><th>场景</th><th>处理方式</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr><td>筛选结果为空</td><td>空状态提示"当前筛选条件下无聊天"</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>渠道下无人设号</td><td>右栏显示空列表提示</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>网络断开</td><td>标题栏红色提示条"网络已断开"</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>消息发送失败</td><td>红色感叹号，点击可重发</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>160个人设号加载</td><td>按渠道分组加载，避免一次加载全部</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>120万好友搜索</td><td>走后端接口，不本地加载全量</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>脱敏字段复制</td><td>脱敏状态下不允许复制，需先显示完整信息</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p80"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">80%</span></div></td></tr>
+  <tr><td>多销售同时接待</td><td>后到者提示"该聊天已被 xxx 接待"</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+</table>
+</section>
+
+<!-- ==================== 九、未来演进规划 ==================== -->
+<section id="roadmap">
+<h2>九、未来演进规划</h2>
+<table>
+  <tr><th>版本</th><th>功能</th><th>说明</th><th>优先级</th><th class="progress-cell">完成度</th></tr>
+  <tr><td>v1.0</td><td>聊天+筛选+通讯录</td><td>聊天模块、左侧弹出筛选栏、漏斗筛选、右侧信息栏、通讯录</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p90"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">90%</span></div></td></tr>
+  <tr><td>v1.1</td><td>群发模块</td><td>批量消息群发功能</td><td><span class="tag tag-green">P0</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>v1.2</td><td>回访模块</td><td>客户回访提醒与管理——API 已对接，UI 未完成</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p30"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">30%</span></div></td></tr>
+  <tr><td>v1.3</td><td>话术库</td><td>医美行业话术模板，按项目分类</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>v1.3</td><td>截图工具</td><td>内置截图+标注（screen_capturer 已集成）</td><td><span class="tag tag-blue">P1</span></td>
+    <td><div class="progress-bar p100"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">100%</span></div></td></tr>
+  <tr><td>v2.0</td><td>朋友圈管理</td><td>多人设号朋友圈发布与管理——基础功能已实现，聚合视图细节待补</td><td><span class="tag tag-gray">P2</span></td>
+    <td><div class="progress-bar p60"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">60%</span></div></td></tr>
+  <tr><td>v2.0</td><td>数据看板</td><td>渠道效率/客户等级分布/转化漏斗 数据可视化</td><td><span class="tag tag-gray">P2</span></td>
+    <td><div class="progress-bar p0"><div class="progress-track"><div class="progress-fill"></div></div><span class="progress-text">0%</span></div></td></tr>
+</table>
+</section>
+
+</div>
+
+<script>
+  // TOC 导航高亮
+  const tocLinks = document.querySelectorAll('.toc a');
+  const sections = [];
+  tocLinks.forEach(link => {
+    const id = link.getAttribute('href')?.replace('#', '');
+    if (id) { const el = document.getElementById(id); if (el) sections.push({ el, link }); }
+  });
+  window.addEventListener('scroll', () => {
+    let current = sections[0];
+    sections.forEach(s => { if (s.el.getBoundingClientRect().top <= 100) current = s; });
+    tocLinks.forEach(l => l.classList.remove('active'));
+    if (current) current.link.classList.add('active');
+  });
+</script>
+</body>
+</html>

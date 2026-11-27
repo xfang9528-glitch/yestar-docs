@@ -20,25 +20,28 @@
 <div class="container">
 
 <h1>艺星医美PC端 - 业务流程图</h1>
-<p class="subtitle">v1.0 | 2026-04-13 | 聊天列表筛选 + 消息分类 + 通讯录筛选 + 环境切换 + 添加朋友（医美定制）+ 通讯录列表刷新 + 群发模块主流程 + 选择好友CRM面板</p>
+<p class="subtitle">v1.0 | 2026-07-27 | 聊天列表筛选 + 消息分类 + 通讯录筛选 + 环境切换 + 添加朋友 + 通讯录列表刷新 + 群发 + CRM面板 + 朋友圈发布 + 拉新二维码 + 全局搜索 + 添加历史 + 删除好友 + 群聊管理 + 聊天记录搜索 + 转发 + 系统托盘 + 话术面板 + 截图标注 + 预览器 + 设置通知与关于 + 合并转发查看器 + 消息右键与撤回 + 存储管理 + 照片区 + 消息提醒 + 新的朋友 + 头像交互 + 预约管理 + 通讯录实时消息/多选转发/分配记录（含结束原因）+ 下班前全量接待处理</p>
+<p class="desc"><!-- SPEC-PC-078: release entry -->2026-10-02 增补：<a href="#chat-jump-to-latest">跳转到最新消息流程</a>（SPEC-PC-078@1.0.0）。</p>
 
 <!-- 流程图1：聊天列表筛选流转 -->
 <h2>1. 聊天列表筛选流转</h2>
-<p class="desc">聊天列表通过多维度交集筛选：左栏消息类型(单选) x 渠道分类(单选) x 右栏人设号(可选) x 漏斗筛选(等级/状态/类型/第一需求)。最终结果 = 消息类型 ∩ 渠道 ∩ 人设号 ∩ 漏斗。</p>
+<p class="desc">聊天列表通过多维度交集筛选：左栏消息类型/群分类(同组单选) x 渠道分类(单选) x 右栏人设号(可选) x 漏斗筛选(等级/状态/类型/第一需求(AI))。最终结果 = 消息类型或群分类 ∩ 渠道 ∩ 人设号 ∩ 既有可见范围 ∩ 当前适用搜索/漏斗。（2026-06-01：取消手填「第一需求」筛选项）</p>
 <div class="chart-box">
 <pre class="mermaid">
 flowchart TD
     A[用户打开聊天列表] --> B[左栏筛选面板展示]
-    B --> C[维度一：消息类型 - 6项单选]
+    B --> C[维度一：原六消息类型与六群分类同组单选]
     B --> D[维度二：渠道分类 - 单选]
 
-    C --> C1{选择消息类型}
+    C --> C1{选择消息类型或群分类}
     C1 -->|消息| C2[未回 + 未聊 的并集]
     C1 -->|未回| C3[最后一条是客户发的]
     C1 -->|未聊| C4[人设号从未发过消息]
     C1 -->|外联| C5[外联标签 单聊+群聊]
     C1 -->|内部| C6[内部标签 仅单聊]
     C1 -->|工作群| C7[内部标签 仅群聊]
+    C1 -->|分类1至分类6| C8[仅匹配当前分类的普通群]
+    C8 --> E
 
     D --> D1{选择渠道}
     D1 -->|全渠道| D2[右栏不弹出 - 显示所有渠道聊天]
@@ -47,7 +50,7 @@ flowchart TD
     D4 -->|否 - 仅选渠道| D5[显示该渠道全部聊天]
     D4 -->|是 - 选具体账号| D6[仅显示该账号的聊天]
 
-    C2 --> E[消息类型筛选结果]
+    C2 --> E[消息类型或群分类筛选结果]
     C3 --> E
     C4 --> E
     C5 --> E
@@ -58,12 +61,12 @@ flowchart TD
     D5 --> F
     D6 --> F
 
-    E --> G[取交集: 消息类型 ∩ 渠道/人设号]
+    E --> G[取交集: 类型或群分类 ∩ 渠道/人设号及既有可见范围]
     F --> G
 
     G --> H{是否启用漏斗筛选}
     H -->|否| I[直接展示聊天列表]
-    H -->|是| J[漏斗筛选: 等级/状态/类型/第一需求]
+    H -->|是| J[漏斗筛选: 等级/状态/类型/第一需求AI]
     J --> K[最终结果 = 交集 ∩ 漏斗条件]
     K --> I
 
@@ -120,38 +123,40 @@ flowchart TD
 
 <!-- 流程图3：通讯录筛选流程 -->
 <h2>3. 通讯录筛选流程</h2>
-<p class="desc">通讯录筛选与聊天页共用左栏筛选面板(消息类型 x 渠道分类)，额外增加漏斗筛选维度：分配状态、添加时间、项目。最终结果为所有条件的交集。</p>
+<p class="desc">通讯录筛选与聊天页共用左栏筛选面板(消息类型或群分类 x 渠道/人设)，额外增加漏斗筛选维度：等级(AI)、第一需求(AI)、聊天状态、到院状态、接待中销售、添加时间。最终结果为所有条件的交集。（2026-06-01：取消手填「第一需求」与「可接待人设号」，新增「到院状态」）</p>
 <div class="chart-box">
 <pre class="mermaid">
 flowchart TD
     A[用户打开通讯录页] --> B[左栏筛选面板展示]
 
-    B --> C[维度一：消息类型 - 6项单选]
+    B --> C[维度一：原六消息类型与六群分类同组单选]
     B --> D[维度二：渠道分类 - 单选]
 
-    C --> C1[选择消息类型筛选]
+    C --> C1[原六消息类型或分类1至分类6同组单选]
     D --> D1{选择渠道}
     D1 -->|全渠道| D2[不弹出人设号列表]
     D1 -->|具体渠道| D3[右栏弹出人设号 - 可选具体账号]
 
-    C1 --> E[消息类型筛选结果]
+    C1 --> E[消息类型或群分类筛选结果]
     D2 --> F[渠道筛选结果]
     D3 --> F
 
-    E --> G[取交集: 消息类型 ∩ 渠道/人设号]
+    E --> G[取交集: 类型或群分类 ∩ 渠道/人设号及既有可见范围]
     F --> G
 
     G --> H{是否启用漏斗筛选}
     H -->|否| I[直接展示联系人列表]
     H -->|是| J[漏斗维度选择]
 
-    J --> J1[分配状态筛选]
+    J --> J1[聊天状态筛选]
     J --> J2[添加时间筛选]
-    J --> J3[项目筛选]
+    J --> J3[第一需求AI筛选]
+    J --> J4[到院状态筛选]
 
     J1 --> K[漏斗条件交集]
     J2 --> K
     J3 --> K
+    J4 --> K
 
     K --> L[最终结果 = 左栏交集 ∩ 漏斗条件]
     L --> I
@@ -167,7 +172,7 @@ flowchart TD
 
 <!-- 流程图4：环境切换流程 -->
 <h2>4. 环境切换流程</h2>
-<p class="desc">登录时后端返回用户关联的企业列表。单企业隐藏切换按钮，多企业在导航栏底部显示切换按钮，点击弹出气泡选择目标企业。</p>
+<p class="desc">登录时后端返回用户关联的企业列表。单企业隐藏切换按钮，多企业在导航栏底部显示切换按钮，点击弹出气泡选择目标企业。<br><b>注：</b>艺星原型面向艺星客户演示、单环境，已直接移除环境切换入口（2026-05-21），下图为后端多环境能力的完整流程，原型不展示。</p>
 <div class="chart-box">
 <pre class="mermaid">
 flowchart TD
@@ -228,14 +233,23 @@ flowchart TD
     A2 -.预填介绍人到备注.-> F5
     A3 -.预填群打招呼.-> F1
 
-    F1 --> G[确定提交]
-    F2 --> G
-    F3 --> G
-    F4 --> G
-    F5 --> G
+    F1 --> Choose{底部三按钮}
+    F2 --> Choose
+    F3 --> Choose
+    F4 --> Choose
+    F5 --> Choose
 
-    G --> H[发送添加申请]
+    Choose -->|取消| Back[返回上一步]
+    Choose -->|立即添加| WarnImmediate[风控提示弹窗<br/>2小时超8次/24小时超20次<br/>极易出发风控]
+    Choose -->|排队添加| WarnQueue[间隔提示弹窗<br/>同一人设每次申请<br/>20分钟间隔]
+
+    WarnImmediate -->|取消| Choose
+    WarnImmediate -->|确认立即添加| H[发送添加申请<br/>跳过20分钟间隔]
+    WarnQueue -->|取消| Choose
+    WarnQueue -->|确认排队添加| H2[加入排队队列<br/>按20分钟间隔依次发送]
+
     H --> I[对方通过后建档]
+    H2 --> I
     I --> J[卡号/第一需求/开发人 自动带到右侧信息栏]
 
     style A fill:#e8f5e9,stroke:#2e7d32,color:#333
@@ -243,13 +257,44 @@ flowchart TD
     style F2 fill:#ffe0b2,stroke:#e65100,color:#333
     style F3 fill:#ffe0b2,stroke:#e65100,color:#333
     style F4 fill:#ffe0b2,stroke:#e65100,color:#333
+    style Choose fill:#fff3e0,stroke:#e65100,color:#333
+    style WarnImmediate fill:#ffebee,stroke:#c62828,color:#333
+    style WarnQueue fill:#e8f5e9,stroke:#07c160,color:#333
     style J fill:#e8f5e9,stroke:#2e7d32,color:#333
 </pre>
 </div>
 
+<!-- SPEC-PC-078 START: chat navigation flow -->
+<h2 id="chat-jump-to-latest">聊天消息视口：跳转到最新消息（SPEC-PC-078@1.0.0）</h2>
+<p class="desc">适用于两仓全部现有租户的普通单聊、群聊、主窗及已有独立窗。绿色双下箭头＋完整文案胶囊锚定消息区右下、输入区上方；行为真源：<a href="../docs/sdd/SPEC-PC-078/1.0.0/spec.md">SPEC-PC-078@1.0.0 · R001–R003</a>。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    J078A[滚动、内容高度或布局变化；切换会话、租户、窗口] --> J078B{当前为有效普通聊天？}
+    J078B -->|否、空或短会话、专用视图| J078H[隐藏且不可点击或 Tab 聚焦]
+    J078B -->|是| J078C{实际距底大于 80 CSS px？}
+    J078C -->|否，含 80px 和 0px| J078H
+    J078C -->|是，含 81px| J078D[右下角显示双下箭头和跳转到最新消息]
+    J078D --> J078E[点击或 Enter / Space 激活]
+    J078E --> J078F{减少动态效果？}
+    J078F -->|是| J078G[直接滚至本窗口当前聊天末尾]
+    J078F -->|否| J078S[平滑回到底部，不叠加循环]
+    J078S --> J078I{用户中断或上下文失效？}
+    J078I -->|是| J078X[停止本按钮旧动作，不操作新会话或其他窗口]
+    J078I -->|否| J078G
+    J078G --> J078C
+    J078X --> J078A
+    J078H --> J078K[仅本次键盘回底导致隐藏且按钮仍持有焦点时，无滚动交还消息容器]
+    style J078D fill:#e8f5e9,stroke:#07a653,color:#333
+    style J078H fill:#f5f5f5,stroke:#999,color:#333
+</pre>
+</div>
+<p class="desc">全过程保留消息、草稿、选择及未读数据；无成功 Toast。仅新增按钮显隐使用 80px，原有主窗 100/500ms 滚底重试、独立窗 nearBottom &lt; 90px 自动跟随仍按既有流程。本图对应 AC-R001-01、AC-R002-01/02、AC-R003-01/02；原型只滚动本地当前可见消息。</p>
+<!-- SPEC-PC-078 END: chat navigation flow -->
+
 <!-- 流程图6：多选消息+框选批量转发流程 -->
-<h2>6. 多选消息 + 框选批量转发流程</h2>
-<p class="desc">支持两种入口进入多选：① 右键菜单"多选"；② 在消息区空白处（不在气泡上）拖动鼠标"框选"。进入后消息左侧显示勾选框，可单点勾选/追加框选/选到这里，底部操作栏支持逐条转发/合并转发/添加话术。与碎银同步。</p>
+<h2>6. 多选消息 + 框选批量操作流程（SPEC-PC-CHAT-079@1.0.1 / DR-098）</h2>
+<p class="desc">支持右键“多选”和消息区空白框选两种入口。进入后可单点、追加框选或“选到这里”；既有转发 / 话术动作后为「存为文档」：任一现有可选消息即点亮，纯文字可用。全部门店与碎银同步；按原会话顺序输出一个可提取原文的 PDF，沿用微信左右气泡、当前可见头像和昵称、原显示时间及内容。035 的选择、只读和隔离约束继续继承。</p>
 <div class="chart-box">
 <pre class="mermaid">
 flowchart TD
@@ -277,7 +322,19 @@ flowchart TD
     J --> K[逐条发送选中消息到目标聊天]
     I -->|合并转发| L[选择目标聊天]
     L --> M[合并为一条转发消息发送]
-    I -->|添加话术| AS[收集选中消息<br/>打开话术面板→私有→添加]
+    I -->|添加话术| AS[收集选中消息<br/>打开话术面板<br/>合并版添加弹窗 归属弹窗内选 DR-024<br/>可选已有话术并入·插光标处+绿色高亮 DR-028]
+    I -->|存为文档| S0{至少一条现有可选消息<br/>且当前未生成?}
+    S0 -->|否| S1[零选或生成中禁用<br/>disabled + aria-disabled]
+    S0 -->|是 含纯文字| S2[显示生成中并锁定选择<br/>冻结其他提交 关闭可用]
+    S2 --> SPDF[按原序生成一份微信样式PDF<br/>左右气泡 头像 昵称 原时间 可提取正文<br/>缺媒体占位 不解析附件内部]
+    SPDF --> SScope{下载前来源与上下文仍有效?}
+    SScope -->|是| S3[创建一个PDF下载并退出多选<br/>已开始下载聊天记录 PDF，请在浏览器下载中查看]
+    S3 --> O
+    SPDF -->|生成或下载发起失败| S4[文档生成失败，请重试<br/>保留有效选择并恢复按钮]
+    S4 --> F
+    SScope -->|撤回 删除 不可见或失权| SChanged[取消本次下载<br/>当前聊天内容已变化，请重新选择后导出]
+    SChanged --> F
+    S2 -->|关闭 切会话 切门店 刷新| SCancel[永久失效旧任务<br/>不下载 不修改新选择]
     I -->|取消多选| N[退出多选模式]
     N --> O[恢复输入区域]
     K --> O
@@ -290,6 +347,8 @@ flowchart TD
     style D fill:#e3f2fd,stroke:#1565c0,color:#333
     style H fill:#fff3e0,stroke:#e65100,color:#333
     style H2 fill:#fff3e0,stroke:#e65100,color:#333
+    style S3 fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style S4 fill:#ffebee,stroke:#c62828,color:#333
     style K fill:#e8f5e9,stroke:#2e7d32,color:#333
     style M fill:#e8f5e9,stroke:#2e7d32,color:#333
     style N fill:#f5f5f5,stroke:#666,color:#333
@@ -374,11 +433,11 @@ flowchart TD
 
     BtnCreate --> Create[创建视图]
     Create --> S1[段一 基础信息<br/>名称+选友CRM面板+排除已聊天胶囊]
-    Create --> S2[段二 群发内容<br/>多版本无限量+话术富文本+9按钮工具栏]
+    Create --> S2[段二 群发内容<br/>多版本无限量+话术富文本+5按钮工具栏]
     Create --> S3[段三 发送设置<br/>立即发送/定时发送胶囊]
 
     S1 -->|点击选择好友| CRM[打开CRM筛选面板<br/>→ 见流程图9]
-    S2 --> Tools[图片/视频/公众号/商品/小程序<br/>资料库/群发昵称变量/表情/消息分隔]
+    S2 --> Tools[相册/资料库/群发昵称/表情/消息分隔]
     S3 -->|定时| Picker[wx-picker选时间]
 
     Create --> Submit{确定创建}
@@ -398,63 +457,1394 @@ flowchart TD
 </pre>
 </div>
 
-<!-- 流程图9：选择好友CRM面板流程（艺星独有） -->
-<h2>9. 选择好友CRM面板流程（艺星独有）</h2>
-<p class="desc">艺星有近百万好友，需通过精细CRM筛选表格选择群发对象。包含21项筛选条件（可收起/展开）、地区三级级联（省→市→区）、渠道二级多选级联、wxDatePicker日期选择、好友列表分页表格。此功能不与碎银等其他环境共享。</p>
+<!-- 流程图9：艺星群发选择好友 -->
+<h2 id="yestar-friend-picker-search-exclude">9. 艺星群发选择好友四步向导</h2>
+<p class="desc">第一/二步行为真源：<a href="../docs/sdd/SPEC-YESTAR-PC-065/1.1.0/spec.md">SPEC-YESTAR-PC-065@1.1.0</a>，原范围为两仓五个艺星门店的群发入口。第三步「所在账号」筛选由本仓独立增量 <a href="https://github.com/xfang9528-glitch/yestar-pc-chat/blob/v2026102101-pc-broadcast-account-filter/docs/sdd/SPEC-YESTAR-PC-087/1.0.0/spec.md">SPEC-YESTAR-PC-087@1.0.0</a> 约束，不代表另一原型仓已增加该筛选。名单按稳定身份去重并使用固定 Mock 计数。朋友圈保持原合同；改派只保留历史资料。图 2 缺失，其他排除项顺序保留，不宣称已完成图 2 对齐。</p>
+<div class="chart-box"><pre class="mermaid">
+flowchart TD
+  Entry["群发创建或编辑：选择好友"] --> S1["第一步：当前门店及有权限工作号候选 F"]
+  S1 --> Query["表格上方搜索昵称 / 好友名称 / 可见手机号"]
+  Query --> Visible["只显示 F 内匹配结果；清空恢复 F"]
+  Visible --> Pick["保留已有勾选；批量操作只影响当前结果或页范围"]
+  Pick --> Gate{"第一步实际勾选至少 1 人"}
+  Gate -->|否：下一步或前进| StopNext["停留第一步：请先勾选至少一位好友"]
+  Gate -->|否：直接完成| StopDone["停留第一步：请至少选择一位好友"]
+  Gate -->|是：下一步| S2["第二步：保留既有排除项；同群下拉放 Grid 最后"]
+  Gate -->|是：直接完成| FinalGate
+  S2 --> Common["默认请选择；唯一选项是；重复选中清空"]
+  Common --> Apply["执行排除：共同群至少 1 且属于当前好友工作号"]
+  Apply --> Reasons["自动原因取并集＋手动排除；多群只计 1 人"]
+  Reasons --> Clear["清空同群后重新执行，仅撤回同群原因"]
+  Clear --> ReasonsKeep["其他自动原因、手动排除继续保留"]
+  S2 -->|下一步| S3["第三步：搜索补充指定好友"]
+  S3 --> AddQuery["当前门店有权限补充池搜索昵称 / 备注 / 可见手机号"]
+  AddQuery --> AddAccount["所在账号表头漏斗：默认全部账号，可单选或清除"]
+  AddAccount --> AddVisible["关键词与账号取交集；显示当前账号与真实人数"]
+  AddVisible --> AddPick["勾选补充；搜索 / 切换 / 清除账号保留隐藏勾选"]
+  AddVisible -->|无匹配| AddEmpty["空态保留筛选入口，可清除账号或更换关键词"]
+  AddEmpty --> AddAccount
+  AddPick -->|下一步| S4["第四步：合并全部已补充，核对去重名单；取消个别人"]
+  S4 --> FinalGate{"最终名单有效且人数大于 0"}
+  FinalGate -->|是| Save["确认回到群发；重开 / 编辑回填同群、补充关键词、账号及勾选"]
+  FinalGate -->|否| StopFinal["沿用宿主空名单提示，留在当前步骤"]
+  S2 -->|上一步| S1
+  S3 -->|上一步| S2
+  S4 -->|上一步| S3
+  Entry --> Cancel["取消不覆盖已确认值；切店清理旧草稿"]
+  Visible -. 搜索可见 0 不代表实际已选 0 .-> Gate
+  S3 -. 返回第一步后补充名单不能替代必选 .-> Gate
+</pre></div>
+
+<h2>10. 朋友圈发布完整流程</h2>
+<p class="desc">从朋友圈面板顶部“发布”进入发布视图。先选择发布账号，再设置公开 / 谁可以看 / 不给谁看；定向模式复用群发四步好友选择器，筛选中的“所在账号”只读继承发布账号。确认名单后按账号创建临时系统标签，发布终态后清理；取消、失败和清理失败均有明确恢复状态。发布态只保留自身标题栏，所有账号下拉和好友筛选层都显示在当前窗口上方。</p>
 <div class="chart-box">
 <pre class="mermaid">
 flowchart TD
-    Entry[创建群发·段一<br/>点击 选择好友] --> Open[打开CRM面板<br/>90vw×88vh 模态弹窗]
+    Entry[朋友圈面板·发布按钮] --> View[发布视图]
+    View --> Type{内容类型选择}
+    Type -->|文字| T1[文本编辑区+表情浮层]
+    Type -->|图片| T2[多图上传 最多9张+拖拽排序]
+    Type -->|视频| T3[单视频上传+封面截取]
+    Type -->|链接| T4[粘贴链接自动抓取标题+图标]
 
-    Open --> Filters[筛选区 21项<br/>默认展开 可收起]
-    Filters --> Toggle{展开/收起}
-    Toggle -->|收起| Show2Row[只显示前2行8项]
-    Toggle -->|展开| ShowAll[显示全部21项]
+    T1 --> Edit[编辑内容区域]
+    T2 --> Edit
+    T3 --> Edit
+    T4 --> Edit
 
-    Filters --> DateFilter[日期筛选 ×5]
-    DateFilter --> WxPicker[复用wxDatePicker<br/>双月日历·微信风格]
+    Edit --> Acct[选择发布账号]
+    Acct --> Cascade[级联选择器: 渠道→人设号]
+    Cascade --> L1[Level1: 渠道分组 全选/反选]
+    L1 --> L2[Level2: 具体人设号 checkbox多选]
+    L2 --> AcctDone[已选N个账号]
 
-    Filters --> SelectFilter[下拉筛选 ×10]
-    SelectFilter --> CustomDrop[自定义dropdown<br/>白底+hover灰+选中绿]
+    AcctDone --> Time{发布时间}
+    Time -->|立即发送| Now[确认后立即发布]
+    Time -->|定时发送| Later[选择时间]
+    Later --> Preset[预设时间chip 可增删]
+    Later --> Custom[自定义时间选择器]
 
-    Filters --> RegionFilter[地区筛选]
-    RegionFilter --> Cascade3[三级级联面板<br/>省→市→区 radio单选]
-    Cascade3 --> Province[左列 23省]
-    Province -->|选择| City[中列 市列表]
-    City -->|选择| District[右列 区列表]
-    District -->|选择| RegionDone[显示选中地区文本]
+    Preset --> TimeSet[时间已设定]
+    Custom --> TimeSet
 
-    Filters --> ChannelFilter[渠道筛选]
-    ChannelFilter --> Cascade2[二级级联面板<br/>渠道→账号 checkbox多选]
-    Cascade2 --> Channel[左列 5渠道]
-    Channel -->|选择| Accounts[右列 账号列表<br/>checkbox多选]
-    Accounts --> ChannelDone[显示已选渠道+数量]
+    TimeSet --> Vis{可见范围}
+    Vis -->|公开| V1[所有好友可见<br/>不创建临时标签]
+    Vis -->|谁可以看| V2[群发四步选择器<br/>生成可见名单]
+    Vis -->|不给谁看| V3[群发四步选择器<br/>生成不可见名单]
+    V2 --> Lock[所在账号只读继承发布账号<br/>候选好友不得扩张账号范围]
+    V3 --> Lock
+    Lock --> Steps[筛选选中 - 排除筛选<br/>+ 搜索添加 - 最终取消]
+    Steps --> Summary[确认名单<br/>按发布账号汇总人数]
 
-    Filters --> BtnSearch[查询按钮]
-    BtnSearch --> Query[筛选好友列表]
-    Query --> Table[好友表格<br/>全选+昵称+名称+信息+开发人+状态+账号+添加时间]
+    V1 --> Submit[确定发布]
+    Summary --> Submit
+    Now --> Submit
 
-    Table --> Check[勾选好友 checkbox]
-    Check --> Counter[底部已选X人]
+    View --> Cancel[取消]
+    Cancel --> Confirm{确认弹窗<br/>是否放弃编辑}
+    Confirm -->|保留| View
+    Confirm -->|放弃| Exit[返回朋友圈信息流]
 
-    Table --> Paging[分页 100/200/500条<br/>共98万+ 页码跳转]
+    Submit --> Mode{是否公开}
+    Mode -->|是| Pub[发送到各人设号]
+    Mode -->|否| Tag[按租户+账号+任务+模式<br/>创建唯一系统临时标签]
+    Tag --> Bind[绑定最终名单]
+    Bind --> Pub
+    Pub --> Cleanup[发布终态后清理临时标签]
+    Cleanup -->|成功| Status[完成]
+    Cleanup -->|失败| Pending[待清理 + 自动重试]
+    Pending --> Cleanup
+    Status --> Exit
 
-    Open --> BtnCancel[取消]
-    BtnCancel --> Close[关闭面板 清空选择]
+    style Entry fill:#e8f5e9,stroke:#07c160,color:#333
+    style Cascade fill:#fff3e0,stroke:#e65100,color:#333
+    style Confirm fill:#ffebee,stroke:#c62828,color:#333
+    style Status fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Submit fill:#e8f5e9,stroke:#2e7d32,color:#333
+</pre>
+</div>
 
-    Open --> BtnConfirm[确认]
-    BtnConfirm --> Return[返回创建视图<br/>回显已选X人]
+<!-- 流程图11：拉新二维码生成流程 -->
+<h2>11. 拉新二维码生成流程</h2>
+<p class="desc">从导航栏头像个人资料气泡中的二维码按钮进入。选择人设号账号，填写渠道/活动/来源字段，搜索老客户绑定，分配销售，生成二维码后可复制/下载/分享。支持查看历史记录。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry[个人资料气泡·二维码按钮] --> Modal[拉新二维码模态窗]
+    Modal --> AcctSelect[选择人设号 下拉多选]
+    AcctSelect --> Fields[填写字段]
+    Fields --> F1[渠道来源 下拉]
+    Fields --> F2[活动名称 文本]
+    Fields --> F3[合作方 文本]
+    Fields --> F4[推广标签 文本]
 
-    style Open fill:#e8f5e9,stroke:#07c160,color:#333
-    style Cascade3 fill:#fff3e0,stroke:#e65100,color:#333
-    style Cascade2 fill:#fff3e0,stroke:#e65100,color:#333
-    style WxPicker fill:#e3f2fd,stroke:#1565c0,color:#333
-    style CustomDrop fill:#e3f2fd,stroke:#1565c0,color:#333
-    style BtnConfirm fill:#e8f5e9,stroke:#07c160,color:#333
+    Fields --> OldCust{是否绑定老客户}
+    OldCust -->|是| Search[搜索老客户]
+    Search --> Bind[绑定老客户信息]
+    OldCust -->|否| Skip[跳过]
+
+    Bind --> Sales[分配销售 搜索选择]
+    Skip --> Sales
+
+    Sales --> Gen[点击生成]
+    Gen --> QR[展示二维码]
+    QR --> Actions{操作}
+    Actions --> Copy[复制二维码]
+    Actions --> Download[下载二维码图片]
+    Actions --> Share[分享二维码]
+
+    Modal --> History[查看历史记录]
+    History --> HistList[历史二维码列表<br/>搜索+筛选+缩略图]
+
+    style Entry fill:#e8f5e9,stroke:#07c160,color:#333
+    style Modal fill:#e3f2fd,stroke:#1565c0,color:#333
+    style QR fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style HistList fill:#f5f5f5,stroke:#666,color:#333
+</pre>
+</div>
+
+<!-- 流程图12：全局搜索流程 -->
+<h2>12. 全局搜索流程</h2>
+<p class="desc"><strong>091 适用边界：</strong>当前深圳单聊统一转交按 SPEC-SUIYIN-091@1.8.2 执行：仅授予指定租户＋工作号＋客户会话的权限，未获整号接待权限也可被转交。联系人、搜索、消息及录音只增加这个获授权对象，显式渠道/账号等用户筛选仍生效，不扩展整号联系人、统计或 CRM 权限。原工作号权限池与普通分配规则保留。</p>
+<p class="desc">点击搜索框激活全局搜索，输入关键词后聊天页按5个分类展示结果（艺星版本）：联系人、通知、群聊、聊天记录、网络查询；通讯录页保留原4类，不含通知。网络查询（5位以上纯数字触发）。关键词绿色高亮。搜索结果头像统一回退：服务号蓝色 M、消息定时通知橙色 bell（旧称服务通知仍可搜索）、空头像灰底首字，避免破图。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry[点击顶部搜索框] --> Active[搜索框激活 浮层弹出]
+    Active --> Input[输入关键词]
+    Input --> Parse{解析关键词}
+
+    Parse --> Cat1[联系人搜索<br/>匹配昵称/备注/手机号]
+    Parse --> Cat3[聊天页通知搜索<br/>当前门店三类及旧词服务通知]
+    Parse --> Cat4[群聊搜索<br/>匹配群名称/成员]
+    Parse --> Cat5[聊天记录搜索<br/>匹配消息内容]
+    Parse --> Num{是否5位+纯数字}
+    Num -->|是| Cat6[网络查询<br/>向后端查询该号码]
+    Num -->|否| NoNet[不展示网络查询]
+
+    Cat1 --> Results[分类展示搜索结果<br/>关键词绿色高亮]
+    Cat3 --> Results
+    Cat4 --> Results
+    Cat5 --> Results
+    Cat6 --> Results
+
+    Results --> AvatarFallback[头像规范化<br/>服务号M / 消息定时通知bell / 空头像首字]
+    AvatarFallback --> Click{点击结果}
+    Click -->|联系人| J1[打开该联系人聊天]
+    Click -->|通知子项| JNotify[展开通知目录并进入对应页]
+    Click -->|群聊| J2[打开该群聊天]
+    Click -->|聊天记录| J3[定位到该条消息]
+    Click -->|网络查询| J4[弹出用户卡片<br/>可发起添加好友]
+
+    J1 --> Close[关闭搜索浮层]
+    JNotify --> Close
+    J2 --> Close
+    J3 --> Close
+    J4 --> Close
+
+    style Entry fill:#e8f5e9,stroke:#07c160,color:#333
+    style Parse fill:#fff3e0,stroke:#e65100,color:#333
+    style Results fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Cat6 fill:#ffe0b2,stroke:#e65100,color:#333
+</pre>
+</div>
+
+<!-- 流程图13：添加好友历史记录流程 -->
+<h2>13. 添加好友历史记录流程</h2>
+<p class="desc">从添加好友面板可打开历史记录查看器，显示所有历史申请列表，包含待通过/已通过/已拒绝三种状态，支持搜索筛选。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry[添加好友面板·历史按钮] --> HistPanel[添加好友历史面板]
+    HistPanel --> Search[搜索框 筛选历史记录]
+    HistPanel --> StatusFilter[状态筛选: 全部/待通过/已通过/已拒绝]
+
+    Search --> List[历史申请列表]
+    StatusFilter --> List
+
+    List --> Item[每条记录显示]
+    Item --> I1[申请人头像+昵称]
+    Item --> I2[申请时间]
+    Item --> I3[使用的人设号]
+    Item --> I4[状态标签 颜色区分]
+    Item --> I5[申请留言摘要]
+
+    style Entry fill:#e8f5e9,stroke:#07c160,color:#333
+    style HistPanel fill:#e3f2fd,stroke:#1565c0,color:#333
+    style StatusFilter fill:#fff3e0,stroke:#e65100,color:#333
+</pre>
+</div>
+
+<!-- 流程图14：删除好友申请制流程 -->
+<h2>14. 删除好友申请制流程</h2>
+<p class="desc">右侧信息栏底部"删除好友"按钮触发。点击后弹出确认弹窗说明删除需审批，提交后生成删除申请，主管审批通过后正式删除。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry[右侧信息栏·删除好友按钮] --> Confirm[确认弹窗<br/>删除需主管审批]
+    Confirm -->|取消| Close[关闭弹窗]
+    Confirm -->|确定| Submit[提交删除申请]
+    Submit --> Pending[申请状态: 待审批<br/>按钮变灰显示审批中]
+    Pending --> Mgr{主管操作}
+    Mgr -->|通过| Delete[正式删除好友关系<br/>从通讯录移除]
+    Mgr -->|驳回| Reject[删除申请被驳回<br/>按钮恢复可点击]
+    Delete --> Toast[toast提示 已删除]
+
+    style Entry fill:#ffebee,stroke:#c62828,color:#333
+    style Confirm fill:#fff3e0,stroke:#e65100,color:#333
+    style Delete fill:#ffebee,stroke:#c62828,color:#333
+    style Reject fill:#f5f5f5,stroke:#666,color:#333
+</pre>
+</div>
+
+<!-- 流程图15：群聊创建/邀请/移除流程 -->
+<h2>15. 群聊创建/邀请/移除流程</h2>
+<p class="desc">从+号下拉"发起群聊"为<strong>两步流程</strong>：先选拉群主人设，再选好友（含跨人设确认）；或群信息面板+/-按钮邀请/移除成员。成员卡片点击弹出详情(含发起聊天+人设号选择)。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    E1[+号下拉·发起群聊] --> Step1[第一步: 选拉群人设<br/>单选 聂敏01/02/03]
+    Step1 --> Step2[第二步: 选好友面板<br/>左栏顶部 拉群人设:X 切换]
+    Step2 --> List[加载销售可接待人设的所有好友<br/>非主人设好友带 跨人设·X 标签]
+    List --> Pick[搜索 + 多选好友]
+    Pick --> Switch{切换主人设?}
+    Switch -->|是| Step1
+    Switch -->|否| OK[点击创建]
+    OK --> Cross{含非主人设好友?}
+    Cross -->|否| NewGroup[新群聊出现在列表<br/>主人设 assigned 聂敏]
+    Cross -->|是| ConfirmCross[跨人设拉群二次确认<br/>多个人设同时入群]
+    ConfirmCross -->|确认创建| NewGroupCross[跨人设新群<br/>主人设 assigned + 其他人设 unassigned]
+    ConfirmCross -->|再调整| Pick
+
+    E2[群信息面板·+按钮] --> Invite[邀请成员面板]
+    Invite --> Search1[搜索联系人]
+    Search1 --> Pick1[选择要邀请的人<br/>已在群内的灰色不可选]
+    Pick1 --> ConfirmInv[确认邀请]
+    ConfirmInv --> Added[新成员加入群聊]
+
+    E3[群信息面板·-按钮] --> Remove[移除成员面板]
+    Remove --> Search2[搜索群成员]
+    Search2 --> Pick2[选择要移除的人]
+    Pick2 --> ConfirmRm{二次确认弹窗}
+    ConfirmRm -->|确定| Removed[成员被移出群聊]
+    ConfirmRm -->|取消| CancelRm[取消操作]
+
+    E4[群信息·成员头像] --> MemberCard[成员卡片弹窗<br/>头像+昵称+角色]
+    MemberCard --> CardAction{操作}
+    CardAction -->|发起聊天| ChatPicker[人设号选择器<br/>选择以哪个人设号聊天]
+    CardAction -->|添加好友| AddFriend[跳转添加好友流程]
+    ChatPicker --> OpenChat[打开与该成员的聊天]
+
+    style Step1 fill:#fff3e0,stroke:#ef6c00,color:#333
+    style Step2 fill:#e3f2fd,stroke:#1565c0,color:#333
+    style ConfirmCross fill:#fce4ec,stroke:#c2185b,color:#333
+    style Remove fill:#ffebee,stroke:#c62828,color:#333
+    style NewGroup fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style NewGroupCross fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style MemberCard fill:#e3f2fd,stroke:#1565c0,color:#333
+</pre>
+</div>
+
+<!-- 流程图16：聊天记录搜索流程 -->
+<h2>16. 聊天记录搜索流程</h2>
+<p class="desc"><strong>091 适用边界：</strong>当前深圳单聊统一转交按 SPEC-SUIYIN-091@1.8.2 执行：仅授予指定租户＋工作号＋客户会话的权限，未获整号接待权限也可被转交。联系人、搜索、消息及录音只增加这个获授权对象，显式渠道/账号等用户筛选仍生效，不扩展整号联系人、统计或 CRM 权限。原工作号权限池与普通分配规则保留。</p>
+<p class="desc">从聊天设置滑出面板进入。6个Tab筛选(全部/文本/图片/视频/文件/链接)，日期选择器，群聊支持按成员筛选。搜索结果按类型不同渲染。右键可定位。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry[聊天设置·聊天记录] --> Panel[聊天记录搜索面板]
+    Panel --> Tabs[6个Tab筛选]
+    Tabs --> T1[全部]
+    Tabs --> T2[文本]
+    Tabs --> T3[图片]
+    Tabs --> T4[视频]
+    Tabs --> T5[文件]
+    Tabs --> T6[链接]
+
+    Panel --> DateFilter[日期筛选 日历选择器]
+    Panel --> GroupFilter{是否群聊}
+    GroupFilter -->|是| MemberFilter[成员筛选气泡<br/>选择发送者]
+    GroupFilter -->|否| NoMember[不显示成员筛选]
+
+    Panel --> SearchInput[输入搜索关键词]
+    SearchInput --> Results{按Tab渲染结果}
+    Results -->|文本| R1[文本列表 关键词高亮]
+    Results -->|图片/视频| R2[媒体网格视图]
+    Results -->|文件| R3[文件列表 按类型图标]
+    Results -->|链接| R4[链接卡片 favicon+标题+摘要]
+
+    R1 --> RightClick{右键菜单}
+    R2 --> RightClick
+    R3 --> RightClick
+    R4 --> RightClick
+    RightClick --> Locate[定位到聊天原始位置]
+    RightClick --> Forward[转发]
+    RightClick --> CopyItem[复制]
+
+    style Entry fill:#e8f5e9,stroke:#07c160,color:#333
+    style Tabs fill:#e3f2fd,stroke:#1565c0,color:#333
+    style MemberFilter fill:#fff3e0,stroke:#e65100,color:#333
+    style Results fill:#e3f2fd,stroke:#1565c0,color:#333
+</pre>
+</div>
+
+<!-- 流程图17：转发面板流程 -->
+<h2>17. 转发面板流程</h2>
+<p class="desc">消息右键"转发"或多选"转发"触发。弹出转发面板：最近转发头像横滑+聊天列表搜索+checkbox多选。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry[消息右键·转发 / 多选·转发] --> Panel[转发面板 模态窗]
+    Panel --> Recent[最近转发 头像横滑<br/>快捷点击选择]
+    Panel --> Search[搜索框 筛选聊天]
+    Panel --> List[聊天列表 checkbox多选]
+
+    Recent --> Selected[已选联系人chips显示]
+    List --> Selected
+    Search --> FilteredList[过滤后的聊天列表]
+    FilteredList --> List
+
+    Selected --> Send{确认发送}
+    Send -->|逐条转发| Each[按原始顺序逐条发送]
+    Send -->|合并转发| Merge[合并为一条转发消息]
+
+    Panel --> Cancel[取消]
+    Cancel --> Close[关闭面板]
+
+    Each --> Done[发送完成 toast提示]
+    Merge --> Done
+
+    style Panel fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Recent fill:#fff3e0,stroke:#e65100,color:#333
+    style Send fill:#e8f5e9,stroke:#2e7d32,color:#333
+</pre>
+</div>
+
+<!-- 流程图18：系统托盘完整生命周期 -->
+<h2>18. 系统托盘完整生命周期</h2>
+<p class="desc">关闭窗口最小化到系统托盘。托盘图标未读时闪烁，hover弹出未读列表，右键菜单(打开/免打扰/退出)。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Close[点击窗口关闭按钮] --> Tray[最小化到系统托盘<br/>非退出程序]
+    Tray --> Icon[托盘区显示图标]
+
+    Icon --> Unread{是否有未读消息}
+    Unread -->|有| Blink[图标闪烁动画]
+    Unread -->|无| Static[图标静止]
+
+    Icon --> Hover[鼠标悬停托盘图标]
+    Hover --> Popup[弹出未读聊天列表<br/>延迟显示 防抖]
+    Popup --> ClickChat[点击某聊天]
+    ClickChat --> Restore1[还原主窗口+打开该聊天]
+
+    Icon --> RightClick[右键托盘图标]
+    RightClick --> Menu[菜单: 打开主窗口 / 免打扰 / 退出]
+    Menu -->|打开主窗口| Restore2[还原主窗口]
+    Menu -->|免打扰| Mute{切换免打扰}
+    Mute -->|开启| MuteOn[停止闪烁+灰色状态]
+    Mute -->|关闭| MuteOff[恢复闪烁逻辑]
+    Menu -->|退出| Exit[真正退出程序]
+
+    Icon --> DblClick[双击托盘图标]
+    DblClick --> Restore2
+
+    style Close fill:#fff3e0,stroke:#e65100,color:#333
+    style Blink fill:#ffebee,stroke:#c62828,color:#333
+    style Popup fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Menu fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Exit fill:#ffebee,stroke:#c62828,color:#333
+</pre>
+</div>
+
+<!-- 流程图19：话术面板完整交互流程 -->
+<h2>19. 话术面板完整交互流程</h2>
+<p class="desc">标题图标、固定背景色及草稿保存按 <a href="../docs/sdd/SPEC-PC-CHAT-064/1.0.0/spec.md">SPEC-PC-CHAT-064@1.0.0</a>：名称右端选色，默认无色；小程序类型往返不丢失。</p>
+<p class="desc">工具栏话术按钮打开面板。公共 / 私有 / 收藏 / 常用沿用既有结构；<strong>SPEC-YESTAR-PC-040@1.1.0</strong> 的副本/权限规则继续继承，行业范围由 SPEC-PC-CHAT-085@1.1.0 扩展到所有明确医美租户（当前五城含成都），数据按 store 隔离。当前五城艺星管理员在公共三级分类折叠头均可使用复制 / 编辑 / 删除，空组复制可见但禁用。整组复制支持单列九部门多选、原子创建或并入与来源幂等；重命名同步精确派生副本并预检冲突；危险删除精确级联，取消、越权、来源失效和上下文切换均零误写。原有单条公共话术「复制到部门」继续保留，不被整组入口替代。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry[工具栏·话术按钮] --> Panel[话术面板]
+    Panel --> Header[顶部搜索栏<br/>左 返回箭头 + 搜索框<br/>右 + 按钮 + 上传按钮]
+    Header --> SearchBar[搜索框 跨分类/分组/内容匹配<br/>关键词绿色高亮]
+    Header --> TopAddBtn[+ 添加话术按钮<br/>任意 Tab 可见 DR-024]
+    Header --> UploadBtn[上传话术Excel按钮<br/>任意 Tab 可见]
+    UploadBtn --> DropExcel[拖拽或选择 .xls/.xlsx]
+    DropExcel --> Uploading[显示文件名/进度条/百分比]
+    Uploading --> Minimize{上传中是否最小化}
+    Minimize -->|是| MiniBar[右下角上传浮条<br/>持续显示进度 可点击恢复]
+    Minimize -->|否| UploadDone[上传完成自动关闭]
+    MiniBar --> UploadDone
+    UploadDone --> UploadToast[toast 话术Excel上传完毕]
+    Panel --> Tabs[Tab: 公共/私有/收藏/常用<br/>+ 全部部门：明确医美行业]
+    Tabs --> DeptGate{可信 store 行业分类}
+    DeptGate -->|明确医美含成都| DeptTab[部门 Tab<br/>仅本销售可接待部门<br/>群组归属对应专属话术<br/>别的部门看不到]
+    DeptGate -->|非医美或未知| PublicFallback[不显示部门<br/>若原在部门则回到公共]
+
+    Tabs --> Pills[大类 pills 横向滚动]
+    Pills --> PillClick[点击切换大类]
+    Pills --> PillRightClick[右键大类 pill]
+    PillRightClick --> PillMenu[重命名 / 删除]
+    Pills --> PillAddPub[末尾+按钮<br/>管理员可见<br/>公共Tab新增大类]
+
+    Tabs --> ItemList[5级层级列表]
+    ItemList --> Loose[散装话术 直接挂大类下]
+    ItemList --> Group[二级分组折叠头 ▶/▼<br/>默认折叠 状态 localStorage 持久化]
+    Group --> GroupClick[点击展开/折叠]
+    GroupClick --> Nested[嵌套话术 缩进 32px]
+    Group --> GroupAdmin{管理员 + 公共 Tab}
+    GroupAdmin -->|明确医美艺星| GroupAll[复制 / 编辑 / 删除]
+    GroupAdmin -->|非医美艺星| GroupNoCopy[仅保留原编辑 / 删除]
+    GroupAdmin -->|非管理员或其他 Tab| GroupNoAction[不显示管理动作]
+    GroupAll --> GroupCopy[整组复制到部门<br/>单列多选 + 原子 upsert]
+    GroupAll --> GroupRename[重命名<br/>同步派生 + 冲突预检]
+    GroupAll --> GroupDelete[危险删除<br/>精确级联]
+    GroupNoCopy --> GroupRename
+    GroupNoCopy --> GroupDelete
+
+    Loose --> Hover[悬浮条目]
+    Nested --> Hover
+    Hover --> Preview[预览气泡<br/>冷500ms 热100ms]
+
+    Loose --> ClickItem{点击操作}
+    Nested --> ClickItem
+    ClickItem -->|一键发送| DirectSend[直接发送到聊天]
+    ClickItem -->|放入输入框| ToInput[内容放入输入框]
+    ClickItem -->|铅笔编辑<br/>私有所有人/公共管理员| EditDlg[编辑话术弹窗 归属锁定]
+
+    TopAddBtn --> Dialog[添加话术弹窗 合并版 DR-024]
+    Dialog --> ModeRadio{添加到 radio}
+    ModeRadio -->|公共话术| ModePub[管理员可选<br/>非管理员置灰仅管理员提示]
+    ModeRadio -->|私有话术| ModePvt[默认 所有人可选]
+    Dialog --> CatInput[所属分类下拉 支持新建]
+    Dialog --> SubGroupInput[二级分组下拉 可选<br/>留空 直接挂大类下<br/>支持新建 新建后默认展开]
+    Dialog --> Editor[富文本编辑器<br/>4按钮工具栏 相册/资料库/表情/分隔符]
+    Editor --> SaveCheck{IS_SCRIPT_ADMIN<br/>二次校验}
+    SaveCheck -->|公共且非管理员| Reject[拦截 toast 提示]
+    SaveCheck -->|通过| Save{归属}
+    Save -->|public| SavePub[写入 scriptData 对应大类<br/>group=二级分组]
+    Save -->|private| SavePvt[写入 privateScripts<br/>category=大类 group=二级分组]
+    SavePub --> RefreshList[刷新话术列表]
+    SavePvt --> RefreshList
+    EditDlg --> Editor
+
+    ItemList --> TitleTypes["标题短底色 + 图片/视频/小程序图标<br/>按明确类型去重；封面不算额外图片"]
+    Dialog --> ColorDraft["名称右端：背景色<br/>无色默认 + 六个固定加深色；无自定义"]
+    EditDlg --> ColorDraft
+    ColorDraft --> DraftOnly["仅更新草稿；已有话术回填<br/>解除绑定新建重置无色"]
+    DraftOnly --> ColorCheck{"完成：名称/内容/权限/租户均有效"}
+    ColorCheck -->|否| KeepDraft["保留草稿并反馈错误"]
+    ColorCheck -->|是| SaveTitleMeta["保存话术颜色与结构化素材<br/>重新计算图标；引用同步展示"]
+    SaveTitleMeta --> RefreshList
+    DraftOnly -->|取消/关闭/切租户| DiscardColor["丢弃草稿；原值不变"]
+    ColorDraft -->|Esc/外点| ClosePalette["仅关闭色板；焦点返回"]
+    SaveTitleMeta --> CopyMeta["现有部门复制携带颜色及素材<br/>同源幂等；不扩部门权限"]
+
+
+    style Entry fill:#e8f5e9,stroke:#07c160,color:#333
+    style Panel fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Preview fill:#fff3e0,stroke:#e65100,color:#333
+    style Dialog fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Group fill:#fff3e0,stroke:#e65100,color:#333
+    style ModeRadio fill:#fce4ec,stroke:#c2185b,color:#333
+</pre>
+</div>
+
+<!-- 流程图20：截图标注工具完整流程 -->
+<h2>20. 截图标注工具完整流程</h2>
+<p class="desc">截图选区后底部工具栏：矩形/圆形/箭头/画笔/马赛克/文字/裁切。各工具有线宽+颜色选择。文字工具点击画布弹出输入框+字号选择。完成后下载/发送/转发/复制。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    SS[截图选区完成] --> Size[显示选区尺寸 WxH px]
+    SS --> Toolbar[底部标注工具栏]
+
+    Toolbar --> T1[矩形]
+    Toolbar --> T2[圆形]
+    Toolbar --> T3[箭头]
+    Toolbar --> T4[画笔]
+    Toolbar --> T5[马赛克]
+    Toolbar --> T6[文字]
+    Toolbar --> T7[裁切]
+
+    T1 --> Options[线宽选择 + 颜色面板]
+    T2 --> Options
+    T3 --> Options
+    T4 --> Options
+    T5 --> Options
+
+    T6 --> TextClick[点击画布位置]
+    TextClick --> TextInput[弹出文字输入框]
+    TextInput --> TextSize[字号选择下拉<br/>12/14/16/20/24/28/36]
+    TextInput --> TextColor[颜色选择]
+    TextInput --> TextDone[输入完成 渲染文字]
+
+    Options --> Draw[在截图上绘制标注]
+    Draw --> Undo[撤销 可多步]
+
+    Toolbar --> Actions{完成操作}
+    Actions --> Download[下载截图]
+    Actions --> Send[发送到当前聊天]
+    Actions --> Forward[转发到其他聊天]
+    Actions --> ClipCopy[复制到剪贴板]
+
+    style SS fill:#e8f5e9,stroke:#07c160,color:#333
+    style Toolbar fill:#e3f2fd,stroke:#1565c0,color:#333
+    style TextInput fill:#fff3e0,stroke:#e65100,color:#333
+    style Actions fill:#e8f5e9,stroke:#2e7d32,color:#333
+</pre>
+</div>
+
+<!-- 流程图21：图片/视频预览器完整交互 -->
+<h2>21. 图片/视频预览器完整交互</h2>
+<p class="desc">点击聊天中图片/视频打开预览器。图片缩放/旋转/拖拽/键盘导航/底部缩略图。视频播放/进度/速度/音量。窗口可拖拽+可调整大小。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Click[点击聊天中的图片/视频] --> Preview[预览器窗口<br/>可拖拽+可调整大小]
+
+    Preview --> IsImg{图片还是视频}
+    IsImg -->|图片| ImgView[图片预览]
+    IsImg -->|视频| VidView[视频播放器]
+
+    ImgView --> Zoom[缩放: 滚轮/+/-按钮/重置]
+    ImgView --> Rotate[旋转: 90度步进]
+    ImgView --> Drag[拖拽平移图片]
+    ImgView --> Keyboard[键盘: 左右切换 Esc关闭]
+    ImgView --> Thumbs[底部缩略图面板<br/>聊天中所有图片]
+    ImgView --> ImgActions[下载 / 转发 / 编辑]
+
+    VidView --> PlayPause[播放/暂停]
+    VidView --> Progress[进度条拖拽]
+    VidView --> Speed[速度: 0.5x/1x/1.5x/2x]
+    VidView --> Volume[音量滑块]
+    VidView --> SkipFR[前进/后退按钮]
+    VidView --> VidActions[下载]
+
+    style Click fill:#e8f5e9,stroke:#07c160,color:#333
+    style Preview fill:#e3f2fd,stroke:#1565c0,color:#333
+    style ImgView fill:#e3f2fd,stroke:#1565c0,color:#333
+    style VidView fill:#e3f2fd,stroke:#1565c0,color:#333
+</pre>
+</div>
+
+<!-- 流程图22：设置弹窗通知与关于标签页 -->
+<h2>22. 设置弹窗通知与关于标签页</h2>
+<p class="desc">补充设置弹窗中通知Tab和关于Tab。通知有各模块开关。关于有版本/更新/链接。日志改为静默上传，不再提供手动入口。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Settings[设置弹窗] --> NotifTab[通知 Tab]
+    Settings --> AboutTab[关于 Tab]
+
+    NotifTab --> N1[消息通知开关 toggle]
+    NotifTab --> N2[声音开关 toggle]
+    NotifTab --> N3[朋友圈活动通知 toggle]
+    NotifTab --> N4[群发通知 toggle]
+    N1 --> NotifSave[设置即时保存]
+    N2 --> NotifSave
+    N3 --> NotifSave
+    N4 --> NotifSave
+
+    AboutTab --> Ver[版本信息显示]
+    AboutTab --> Update{检查更新}
+    Update -->|有更新| RedDot[更新按钮显示红点<br/>导航栏设置图标也显示红点]
+    Update -->|无更新| Latest[已是最新版本]
+    RedDot --> ClickUpdate[点击更新]
+
+    AboutTab --> Links[底部链接]
+    Links --> L1[服务协议]
+    Links --> L2[隐私协议]
+    Links --> L3[意见反馈]
+
+    style Settings fill:#e8f5e9,stroke:#07c160,color:#333
+    style NotifTab fill:#e3f2fd,stroke:#1565c0,color:#333
+    style AboutTab fill:#e3f2fd,stroke:#1565c0,color:#333
+    style RedDot fill:#ffebee,stroke:#c62828,color:#333
+</pre>
+</div>
+
+<!-- 流程图23：合并转发消息查看器 -->
+<h2>23. 合并转发消息查看器</h2>
+<p class="desc">点击合并转发消息打开独立窗口(可拖拽/可调整大小)。支持全部转发/全部下载。嵌套合并转发可打开子查看器。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Click[点击合并转发消息气泡] --> Viewer[合并转发查看器<br/>独立窗口 可拖拽+可调整大小]
+    Viewer --> MsgList[合并消息列表<br/>按原始顺序展示]
+    MsgList --> SubClick{点击消息}
+    SubClick -->|图片| ImgPreview[打开图片预览器]
+    SubClick -->|视频| VidPreview[打开视频播放器]
+    SubClick -->|嵌套合并转发| SubViewer[打开子查看器]
+
+    Viewer --> Menu[菜单操作]
+    Menu --> FwdAll[全部转发]
+    Menu --> DlAll[全部下载媒体文件]
+
+    style Viewer fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Menu fill:#fff3e0,stroke:#e65100,color:#333
+</pre>
+</div>
+
+<!-- 流程图24：消息右键菜单与撤回重新编辑流程 -->
+<h2>24. 消息右键菜单与撤回重新编辑流程</h2>
+<p class="desc">右键消息气泡弹出条件菜单：可翻普通文字为复制/翻译或取消翻译/转发；其他消息继承复制/转发/搜藏（符合类型时）/多选/提醒/引用等既有条件项，并保留撤回(自己消息2分钟内)/添加到表情(仅图片和表情)。引用消息块右键可"定位到原文"。撤回后内容回填输入框可重新编辑。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    RightClick[右键消息气泡] --> Menu[右键菜单]
+    Menu --> Copy[复制]
+    Menu --> Translate{可翻普通文字?}
+    Translate -->|未展开| DoTranslate[翻译 → 原文下显示简体中文]
+    Translate -->|已展开| CancelTranslate[取消翻译 → 仅收起译文]
+    Menu --> Forward[转发 → 打开转发面板]
+    Menu --> Quote[引用 → 输入框显示引用块]
+    Menu --> MultiSelect[多选 → 进入多选模式]
+    Menu --> Recall{撤回 仅自己消息}
+    Menu --> AddSticker{添加到表情<br/>仅图片/表情消息显示}
+
+    Recall -->|2分钟内| DoRecall[执行撤回]
+    DoRecall --> ReEdit[撤回提示 点击重新编辑]
+    ReEdit --> FillInput[内容回填到输入框]
+    Recall -->|超时| NoRecall[不显示撤回选项]
+
+    AddSticker --> SaveSticker[保存到自定义表情面板]
+
+    QuoteBlock[右键引用消息块] --> QuoteMenu[引用右键菜单]
+    QuoteMenu --> LocateOriginal[定位到原文位置<br/>消息区滚动+高亮闪烁]
+
+    style Menu fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Recall fill:#fff3e0,stroke:#e65100,color:#333
+    style DoRecall fill:#ffebee,stroke:#c62828,color:#333
+    style ReEdit fill:#e8f5e9,stroke:#07c160,color:#333
+    style AddSticker fill:#fff3e0,stroke:#e65100,color:#333
+    style LocateOriginal fill:#e3f2fd,stroke:#1565c0,color:#333
+</pre>
+</div>
+
+<!-- 流程图25：存储空间管理完整流程 -->
+<h2>25. 存储空间管理完整流程</h2>
+<p class="desc">设置中存储管理：磁盘使用概览(进度条)，缓存清理+聊天数据两张卡片。聊天数据管理子视图有时间/类型下拉筛选、自定义日期双日历选择器、每个聊天checkbox批量勾选删除。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry[设置·存储管理] --> Overview[存储概览<br/>磁盘使用进度条]
+
+    Overview --> CacheCard[缓存清理卡片]
+    CacheCard --> ClearCache[一键清除缓存]
+    ClearCache --> CacheDone[toast: 已清理 Xmb]
+
+    Overview --> DataCard[聊天数据卡片]
+    DataCard --> DataMgr[聊天数据管理子视图]
+
+    DataMgr --> TimeFilter[时间筛选下拉<br/>全部/最近7天/30天/自定义]
+    TimeFilter --> CustomDate{选择自定义}
+    CustomDate --> DatePicker[双日历选择器<br/>开始日期+结束日期]
+
+    DataMgr --> TypeFilter[类型筛选下拉<br/>全部/图片/视频/文件]
+
+    DataMgr --> ChatList[聊天列表 checkbox]
+    ChatList --> SelectAll[全选/反选]
+    ChatList --> SelectSome[勾选特定聊天]
+    SelectAll --> DeleteBtn[批量删除按钮]
+    SelectSome --> DeleteBtn
+    DeleteBtn --> ConfirmDel{确认删除弹窗}
+    ConfirmDel -->|确定| DoDelete[删除选中聊天数据]
+    ConfirmDel -->|取消| CancelDel[取消]
+    DoDelete --> Refresh[刷新存储概览]
+
+    style Entry fill:#e8f5e9,stroke:#07c160,color:#333
+    style DataMgr fill:#e3f2fd,stroke:#1565c0,color:#333
+    style DatePicker fill:#fff3e0,stroke:#e65100,color:#333
+    style ConfirmDel fill:#ffebee,stroke:#c62828,color:#333
+</pre>
+</div>
+
+<!-- 流程图26：人设号掉线重新登录流程 -->
+<h2>26. 人设号掉线重新登录流程</h2>
+<div class="mermaid-container">
+<pre class="mermaid">
+flowchart TD
+    Start[WebSocket 检测到人设号掉线] --> MarkOffline[标记该人设号为离线状态]
+
+    MarkOffline --> UI1[聊天列表：昵称前添加红色掉线标识]
+    MarkOffline --> UI2[聊天页：输入框替换为绿色登录按钮]
+    MarkOffline --> UI3[通讯录页：底部按钮替换为绿色登录按钮]
+    MarkOffline --> UI4[右侧人设号列表：显示红色离线标签]
+
+    UI1 --> ClickLogin[用户点击任一登录按钮]
+    UI2 --> ClickLogin
+    UI3 --> ClickLogin
+
+    ClickLogin --> Modal1[弹窗1：微信账号登录]
+    Modal1 --> SwitchCheck{手机在身边开关}
+    SwitchCheck -->|未打开| BtnDisabled[登录按钮置灰不可点击]
+    BtnDisabled --> SwitchCheck
+    SwitchCheck -->|已打开| BtnEnabled[登录按钮变为可点击]
+    BtnEnabled --> ClickConfirm[点击登录按钮]
+
+    ClickConfirm --> Modal2[弹窗2：微信扫码登录<br/>显示二维码 240x240px]
+    Modal2 --> PollStatus[前端轮询登录状态]
+
+    PollStatus --> QRExpired{二维码是否过期<br/>2分钟}
+    QRExpired -->|已过期| ShowExpired[显示过期遮罩<br/>点击刷新]
+    ShowExpired --> RefreshQR[重新生成二维码]
+    RefreshQR --> Modal2
+
+    QRExpired -->|未过期| ScanCheck{用户是否已扫码}
+    ScanCheck -->|未扫码| PollStatus
+    ScanCheck -->|已扫码| ClickDone[点击已完成扫码按钮]
+
+    ClickDone --> VerifyLogin{后端验证登录状态}
+    VerifyLogin -->|成功| SyncData[同步数据恢复状态]
+    VerifyLogin -->|失败| LoginFail[提示登录失败请重试]
+    VerifyLogin -->|超时>10秒| SyncTimeout[提示数据同步中...]
+    LoginFail --> Modal2
+
+    SyncTimeout --> WaitSync{等待最多30秒}
+    WaitSync -->|同步成功| SyncData
+    WaitSync -->|同步失败| SyncFail[提示同步失败请刷新页面]
+
+    SyncData --> Restore1[聊天列表：移除掉线标识]
+    SyncData --> Restore2[聊天页：恢复正常输入框]
+    SyncData --> Restore3[通讯录页：恢复转交+发起聊天按钮]
+    SyncData --> Restore4[人设号列表：恢复在线标识]
+    Restore1 --> Done[登录完成，恢复正常使用]
+    Restore2 --> Done
+    Restore3 --> Done
+    Restore4 --> Done
+
+    style Start fill:#ffebee,stroke:#c62828,color:#333
+    style MarkOffline fill:#ffebee,stroke:#c62828,color:#333
+    style UI1 fill:#fff3e0,stroke:#e65100,color:#333
+    style UI2 fill:#fff3e0,stroke:#e65100,color:#333
+    style UI3 fill:#fff3e0,stroke:#e65100,color:#333
+    style UI4 fill:#fff3e0,stroke:#e65100,color:#333
+    style Modal1 fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Modal2 fill:#e3f2fd,stroke:#1565c0,color:#333
+    style BtnDisabled fill:#ffebee,stroke:#c62828,color:#333
+    style BtnEnabled fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style SyncData fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style Done fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style LoginFail fill:#ffebee,stroke:#c62828,color:#333
+    style SyncFail fill:#ffebee,stroke:#c62828,color:#333
+    style SyncTimeout fill:#fff3e0,stroke:#e65100,color:#333
+    style ShowExpired fill:#fff3e0,stroke:#e65100,color:#333
+</pre>
+</div>
+
+<h2>27. 右侧信息栏照片区流程（2026-04-14 新增）</h2>
+<div class="mermaid-container">
+<pre class="mermaid">
+flowchart TD
+    Enter[打开聊天右侧信息栏] --> Check{currentChat.photos 长度}
+    Check -->|0| Empty[显示"暂无照片"空态]
+    Check -->|1~8| Grid[4列网格展示缩略图]
+    Check -->|>8| GridPlus[4列×2行展示前8张 + 下方"查看全部n›"]
+
+    Empty --> ClickPlus
+    Grid --> ClickPlus
+    GridPlus --> ClickPlus
+    GridPlus --> ClickAll[点击"查看全部"]
+    Grid --> HoverThumb
+    GridPlus --> HoverThumb
+    Grid --> ClickThumb
+    GridPlus --> ClickThumb
+
+    ClickPlus[点击+按钮] --> Picker[弹出添加照片选择器 520x460]
+    Picker --> Source{选择来源}
+    Source -->|共享图片库| PickAlbum[点击albumData.image中任一图]
+    Source -->|本地上传| Upload[选择本地文件 base64]
+    PickAlbum --> AddPhoto[unshift到currentChat.photos<br/>记录uploader+uploadedAt]
+    Upload --> AddPhoto
+    AddPhoto --> LogAdd[后端记录操作日志]
+    LogAdd --> Render[renderSidebar重渲染]
+    Render --> ToastAdd[toast: 已添加照片]
+
+    ClickThumb[点击缩略图] --> OpenPreview[openImagePreview 打开预览器<br/>图片列表=photos全部]
+    OpenPreview --> NavPreview[可左右翻页/缩放/旋转]
+
+    ClickAll --> OpenPreviewAll[openImagePreview 定位到第9张]
+    OpenPreviewAll --> AutoThumb[自动展开缩略图面板<br/>复用6.11所有图片视图]
+    AutoThumb --> NavPreview
+
+    HoverThumb[悬停缩略图] --> ShowX[显示右上角✕删除按钮]
+    ShowX --> ClickX[点击✕]
+    ClickX --> WxConfirm[showWxConfirm 微信风格确认弹窗<br/>标题: 删除照片<br/>说明: 删除后同步所有人设号 操作将被记录]
+    WxConfirm --> Choice{用户选择}
+    Choice -->|取消/点遮罩| CloseConfirm[关闭弹窗]
+    Choice -->|确定| DoDelete[splice 删除该项]
+    DoDelete --> LogDel[后端记录操作日志]
+    LogDel --> RenderDel[renderSidebar重渲染]
+    RenderDel --> ToastDel[toast: 照片已删除]
+
+    style Enter fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Empty fill:#f5f5f5,stroke:#999,color:#333
+    style AddPhoto fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style DoDelete fill:#ffebee,stroke:#c62828,color:#333
+    style WxConfirm fill:#fff3e0,stroke:#e65100,color:#333
+    style Picker fill:#e3f2fd,stroke:#1565c0,color:#333
+    style OpenPreview fill:#e3f2fd,stroke:#1565c0,color:#333
+    style OpenPreviewAll fill:#e3f2fd,stroke:#1565c0,color:#333
+    style LogAdd fill:#f3e5f5,stroke:#7b1fa2,color:#333
+    style LogDel fill:#f3e5f5,stroke:#7b1fa2,color:#333
+</pre>
+</div>
+
+<!-- SPEC-PC-069@1.1.0 通知目录 -->
+<h2>27.1 通知目录与分类（SPEC-PC-069@1.1.0）</h2>
+<p class="desc">唯一「通知」父目录默认收起；父项仅展开/收起，子项负责切页。非艺星只有消息定时通知，已注册艺星才有未回超时与套电通知。专家范围保持。通知按真实门店key隔离；未回名单排序按<a href="../docs/sdd/SPEC-YESTAR-CROSS-082/1.0.0/spec.md">SPEC-YESTAR-CROSS-082@1.0.0</a>由近及远，PC与APP一致。PC弹窗增加<a href="../docs/sdd/SPEC-PC-083/1.0.0/spec.md">SPEC-PC-083@1.0.0</a>渠道/账号即时单选；只复用主侧栏层级，不继承其筛选状态、接待范围或其他维度。目录以明确租户/账号/渠道关联与通知权限相交，不能从超时结果反推。弹窗内刷新保留合法条件，关闭整个弹窗后重开恢复全部；本图是静态合成演示，不代表真实服务端推送。</p>
+<div class="chart-box"><pre class="mermaid">
+flowchart TD
+    A[聊天列表唯一通知目录901] -->|点击或Enter/Space| B[展开或收起 不改变右侧内容]
+    B --> C{已注册艺星租户?}
+    C -->|否| D[仅消息定时通知950]
+    C -->|是| E[固定950 → 951 → 952]
+    D --> R[950沿用微信提醒卡片及全部交互]
+    E --> R
+    E --> T[951 有未回超时]
+    E --> P[952 套电通知]
+    T -->|查看详情| L[当前权限内仍超时名单 默认全渠道]
+    L --> M[头像 备注名 账号 未回时长 按累计秒数升序 同值稳定]
+    L -->|筛选| Q[左侧渠道一级与账号二级 独立于主列表]
+    Q --> QP[完整渠道目录与通知权限取交集 无超时有权账号仍保留]
+    QP --> QC[选渠道即时生效 再选账号 单选交集]
+    QC -->|切渠道清账号 或重复点账号取消| QC
+    QC --> QR[条件摘要 筛选标记与聊天数同步]
+    QR --> M
+    QR -->|清除筛选| L
+    QC -->|收起侧栏或ESC| QH[保留条件 ESC焦点回筛选入口]
+    QH -->|再次ESC或关闭整个弹窗| QE[退出 再次打开恢复全部并重算]
+    M -->|点击行先重验权限及合格性| N[进入现有聊天]
+    L -->|全量为空| Z[当前暂无未回超时的聊天]
+    QR -->|筛选为空| ZE[当前筛选下暂无未回超时的聊天 保留条件及清除]
+    QP -->|无权限或读取失败| ZX[专用权限或错误态 不残留明细 失败可重试]
+    QC -->|权限使选项失效| ZR[重置全部并提示 可查看范围已更新]
+    ZR --> L
+    P --> F[号码 发送销售 授权时间 取号页面]
+    F --> G{匹配碎银好友?}
+    G -->|是| H[客户头像 备注名 卡号]
+    G -->|否| I[未匹配好友]
+    S[搜索或托盘或下一未读] --> J[仅本租户可用子项 自动展开]
+    J --> K[打开某类只清该类未读]
+    U[非艺星直达951/952 或从艺星切出] --> V[关闭旧弹窗 回当前租户950]
+    U --> W[不创建951/952会话 事件或未读]
+</pre></div>
+<p class="desc">未回门槛：销售自己的权限账号严格超过30分钟；管理员严格超过1小时，不缩成当前接待账号。套电接收人：发送销售及同渠道在班销售，按销售去重。计时起点、群聊范围、重复推送策略由未来工程合同明确。三类消息卡片统一280px宽、14px标题、13px正文、12px次级信息、8px圆角及原提醒留白。</p>
+
+<h2>28. 消息提醒完整流程（2026-04-20 新增）</h2>
+<p class="desc">与碎银 PC 端同源。用户在消息上右键选择「提醒」，弹出日历+时间选择器设定触发时间（最少5分钟后）。确认后保证「通知」目录内的「消息定时通知」950子项存在，不生成根会话；全局 ticker 轮询到点后推送微信提醒卡片。点击卡片跳转到源消息并高亮。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Start[用户右键消息] --> Menu[消息右键菜单]
+    Menu --> Pick[点击 提醒]
+    Pick --> Picker[打开消息提醒选择器<br/>data-testid=suiyin-reminder-picker]
+
+    Picker --> Cal[日历选择<br/>月份/年份箭头切换<br/>过去日期置灰]
+    Picker --> Time[时间选择<br/>小时/分钟输入]
+
+    Cal --> Confirm[点击 确定]
+    Time --> Confirm
+
+    Confirm --> Validate{距当前 ≥ 5 分钟?}
+    Validate -->|否| ToastFail[Toast: 提醒时间<br/>至少需要在 5 分钟之后]
+    ToastFail --> Picker
+    Validate -->|是| Record[按真实租户保存 pendingReminders<br/>含源消息上下文]
+
+    Record --> FirstCheck{通知目录内950<br/>已存在?}
+    FirstCheck -->|否| CreateChat[保证通知目录及<br/>消息定时通知950子项存在]
+    FirstCheck -->|是| Skip[跳过创建]
+    CreateChat --> ToastSet
+    Skip --> ToastSet
+    ToastSet[Toast: 已设置提醒<br/>MM-DD HH:mm]
+
+    ToastSet --> Ticker[全局 ticker 轮询<br/>startReminderTicker]
+    Ticker --> FireCheck{到点?}
+    FireCheck -->|否| Ticker
+    FireCheck -->|是| Fire[fireReminder<br/>推送微信提醒卡片]
+
+    Fire --> Bubble[消息定时通知950内<br/>渲染原微信提醒卡片]
+    Fire --> Unread[聊天列表未读提示<br/>'收到一条新提醒']
+
+    Bubble --> ClickCard{用户点击}
+    ClickCard -->|点击卡片主体| Jump[切换到源聊天<br/>+高亮源消息]
+    ClickCard -->|点击 所有提醒| AllList[打开所有提醒列表浮窗<br/>展示后续提醒预约]
+    AllList -->|点击列表项| Jump
+
+    style Start fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Picker fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Record fill:#fff3e0,stroke:#e65100,color:#333
+    style CreateChat fill:#fff3e0,stroke:#e65100,color:#333
+    style Fire fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style Bubble fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style AllList fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style Jump fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style ToastFail fill:#ffebee,stroke:#c62828,color:#333
+</pre>
+</div>
+
+<h2>29. 新的朋友（好友请求审核）完整流程（2026-07-22，DR-081 更新）</h2>
+<p style="color:#666">通讯录左栏置顶"新的朋友"入口（绕过左侧筛选栏/漏斗筛选），点击进入统一列表（按申请时间由近到远排序，不分组）。右侧按钮按 status 五态渲染：pending=并排的"忽略"与绿色"添加"、accepted=灰色"已添加"、rejected=灰色"已忽略"、expired=灰色"已过期"、failed=灰底红字"失败"。失败条目展示后端返回的红色失败原因；时间口径区分添加时间、通过时间与忽略时间。点击「忽略」将内部兼容状态置为 rejected，反馈「已忽略」，通讯录入口与导航栏待添加角标同步减一，不加入通讯录或聊天列表，也不向微信提交拒绝；点击「添加」将请求置为 accepted，新好友进入通讯录并创建聊天（sortOrder=-1000），channel 字段透传。<strong>已添加条目头像可点击</strong>跳转通讯录并定位到对应聊天；其他四态头像不可导航。跳转只选中并滚动定位，不提升联系人顺序，且保留 raw tenant、人设号、channel 与接待作用域。跨页面 localStorage 同步；F5 刷新自动重置。当前行为真源：<code>SPEC-PC-CONTACTS-032@1.0.0</code>。</p>
+<pre class="mermaid">
+flowchart TD
+    Start[打开通讯录页] --> Render[渲染通讯录列表]
+    Render --> Pin[左栏最顶 sticky 钉住<br/>新的朋友 虚拟行<br/>列表滚动始终可见]
+    Pin --> Filter[不受4.3筛选栏/4.5漏斗筛选影响]
+    Pin --> Badge{pendingCount ≥ 1?}
+    Badge -->|是| RedDot[显示红点数字<br/>nav-contacts-badge<br/>expired/rejected 不计入]
+    Badge -->|否| Hide[隐藏红点]
+
+    Pin --> ClickEntry[点击 新的朋友 行]
+    ClickEntry --> SwitchView[viewMode = new-friend]
+    SwitchView --> Panel[加载 NewFriendPanel<br/>状态筛选含已忽略/失败<br/>右栏统计含已忽略/失败]
+    Panel --> Render2[不分组，按申请时间<br/>由近到远统一排序]
+    Render2 --> Item[每项: 头像+姓名+来源+<br/>验证消息+失败原因+<br/>添加/通过/忽略时间+状态按钮]
+
+    Item --> StatusBranch{status?}
+    StatusBranch -->|pending| PendingActions[并排操作按钮]
+    PendingActions --> BtnReject[描边按钮 忽略]
+    PendingActions --> BtnAdd[绿色按钮 添加]
+    StatusBranch -->|accepted| BtnAccepted[灰色标签 已添加<br/>头像可点击跳转]
+    StatusBranch -->|rejected| BtnRejected[灰色标签 已忽略<br/>不可点击]
+    StatusBranch -->|expired| BtnExpired[灰色标签 已过期<br/>不可点击]
+    StatusBranch -->|failed| BtnFailed[灰底红字 失败<br/>不可点击<br/>下方红字失败原因]
+
+    BtnAccepted --> ClickAvatar{点击头像}
+    ClickAvatar --> FindC[openContactByFrId<br/>查找 _frId 或 name]
+    FindC --> CExist{找到?}
+    CExist -->|是| SelectC[selectContact id<br/>定位到通讯录]
+    CExist -->|否| LazyInject[懒注入：构造新 contact<br/>按聂敏01 + channel透传<br/>push 到末尾+绑 _frId<br/>跳转不提升顺序]
+    LazyInject --> SelectC
+    SelectC --> ScrollTo[scrollIntoView block:center<br/>列表滚到目标联系人]
+
+    BtnReject --> ClickReject{点击 忽略}
+    ClickReject --> RejectStatus[仅碎银侧处理<br/>req.status: pending → rejected<br/>rejectTime=刚刚<br/>不请求微信拒绝]
+    RejectStatus --> LSW
+    RejectStatus --> Rerender
+    RejectStatus --> RejectToast[Toast: 已忽略]
+
+    BtnAdd --> ClickApprove{点击 添加}
+    ClickApprove --> UpdateStatus[req.status: pending → accepted]
+    UpdateStatus --> LSW[写 localStorage<br/>yestar_friendReqStatus_v1]
+
+    UpdateStatus --> NewContact[构造 ContactItem<br/>persona=聂敏01<br/>channel透传<br/>grade/tag留空]
+    NewContact --> ContactUnshift[contactData.unshift]
+
+    UpdateStatus --> NewChat[构造 ChatItem<br/>sortOrder=-1000<br/>unread=1<br/>channel透传]
+    NewChat --> LSChats[写 localStorage<br/>yestar_acceptedFriendChats_v1]
+
+    NewContact --> Rerender[重渲染列表]
+    NewChat --> Rerender
+    Rerender --> BadgeUpd[updateNavContactsBadge -1]
+    Rerender --> Toast[Toast: 已添加为好友<br/>已分配到聊天列表]
+
+    Toast --> CrossNav{跳转聊天页?}
+    CrossNav -->|是| LoadProto[加载 prototype_v1.0.html]
+    LoadProto --> Check{reload?}
+    Check -->|是| Reset[清 localStorage两键<br/>回到 mock 初始态]
+    Check -->|否| ApplyLS[applyAcceptedChatsToChatData<br/>注入 chatData 最前]
+    ApplyLS --> Visible[聊天列表非置顶最顶<br/>出现新好友聊天+红点]
+    Reset --> InitBadge[重置 pendingCount]
+    Visible --> InitBadge
+
+    style Start fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Pin fill:#e3f2fd,stroke:#1565c0,color:#333
+    style UpdateStatus fill:#fff3e0,stroke:#e65100,color:#333
+    style RejectStatus fill:#fff3e0,stroke:#e65100,color:#333
+    style NewContact fill:#fff3e0,stroke:#e65100,color:#333
+    style NewChat fill:#fff3e0,stroke:#e65100,color:#333
+    style BtnReject fill:#ffffff,stroke:#999,color:#666
+    style BtnRejected fill:#eeeeee,stroke:#999,color:#333
+    style RejectToast fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style BtnExpired fill:#eeeeee,stroke:#999,color:#333
+    style LazyInject fill:#fff3e0,stroke:#e65100,color:#333
+    style SelectC fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style Visible fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style Reset fill:#ffebee,stroke:#c62828,color:#333
+</pre>
+
+<h2>30. 聊天头像交互流程（2026-04-27 更新，与碎银同源）</h2>
+<p class="desc">气泡里非自己的头像支持两种交互：<b>右键</b>弹出菜单（群聊：拍一拍+@该用户；单聊：仅拍一拍）；<b>左键</b>（仅群聊）弹出与右侧群成员列表完全一致的资料卡片（DR-022 后续更新 2026-04-27：原"直跳/Toast 拦截"被卡片入口替代，统一两个入口的交互）。<strong>DR-073（2026-07-14）</strong>：艺星成都、艺星深圳所有群统一执行卡号规则；仅当前群人设好友且卡号非空时展示并可复制，好友空值整行隐藏，非好友不读取、不展示。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Avatar[气泡头像<br/>!isMe + peerName] --> Act{交互类型}
+
+    Act -->|右键| Menu{场景}
+    Menu -->|群聊| GMenu[菜单:拍一拍 + @该用户]
+    Menu -->|单聊| SMenu[菜单:仅拍一拍]
+
+    GMenu --> Pick{选项}
+    SMenu --> PickPoke[拍一拍]
+
+    Pick -->|拍一拍| Poke[push system 消息<br/>群:我的人设号 拍了拍 对方<br/>单:persona 拍了拍 对方<br/>艺星 persona 已含销售名 直接用]
+    PickPoke --> Poke
+    Pick -->|@该用户| At[输入框插入 at-mention-badge<br/>名称不可编辑 + 后跟空格]
+
+    Act -->|左键| LClick{当前聊天}
+    LClick -->|单聊| Noop[忽略 已在此对话中]
+    LClick -->|群聊| LookupIdx[按 name 查 groupMembers<br/>得到 memberIndex]
+    LookupIdx --> ShowCard[showMemberCard memberIndex<br/>与右侧成员列表共用同一卡片]
+
+    ShowCard --> CardKind{成员身份}
+    CardKind -->|当前接待人设号本身| Noop2[忽略 不弹卡片]
+    CardKind -->|其他人设号| PCard[人设号卡片<br/>头像+人设号标签+接待状态<br/>按钮:发起聊天]
+    CardKind -->|好友<br/>friendOf 包含 当前群人设| FCard[好友卡片<br/>头像+昵称+微信号+卡号+地区<br/>按钮:发起聊天]
+    CardKind -->|非好友| NFCard[非好友卡片<br/>头像+姓名<br/>不读取/不展示卡号<br/>按钮:添加到通讯录]
+
+    FCard --> CardNo{所有群统一判断<br/>cardNo.trim 非空?}
+    CardNo -->|是| ShowCardNo[显示完整卡号+复制图标<br/>长值自动换行]
+    CardNo -->|否| HideCardNo[不渲染卡号行]
+    ShowCardNo -->|点击| CopyCardNo[复制完整卡号<br/>toast:卡号已复制]
+
+    PCard -->|点击发起聊天| StartChat[查/建单聊<br/>已有→selectChat 跳转<br/>无→doStartNewChat 建好再跳]
+    FCard -->|点击发起聊天| StartChat
+    NFCard -->|点击添加到通讯录| AddFlow[进入加好友三步流程<br/>跳过 step1+step2<br/>直接 step3 录入来源]
+
+    Poke --> Render[renderMessages + renderChatList]
+    At --> Focus[回到输入框]
+
+    style Poke fill:#fff3e0,stroke:#e65100,color:#333
+    style At fill:#e3f2fd,stroke:#1565c0,color:#333
+    style PCard fill:#fff3e0,stroke:#e65100,color:#333
+    style ShowCardNo fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style FCard fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style NFCard fill:#fff3e0,stroke:#e65100,color:#333
+    style StartChat fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style AddFlow fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Noop fill:#f5f5f5,stroke:#999,color:#666
+    style Noop2 fill:#f5f5f5,stroke:#999,color:#666
+</pre>
+</div>
+
+<h2>31. 艺星预约客户图编辑、内部记录与直接发送（2026-08-28，SPEC-YESTAR-PC-029@1.0.0）</h2>
+<p class="desc"><strong>2026-09-20 补充（SPEC-YESTAR-PC-057@1.0.0）：</strong>预约管理的编辑与发送仍锁定当前客户；销售统计新增跨本人可读客户的只读预约汇总。新记录首次成功保存时确定生成时间与创建销售稳定 ID，编辑和再次发卡不重置；历史缺创建人不自动认领，取消移除后不计入。父规格 029@1.0.0 的字段、必填及内部信息隔离继续有效；057 不代表接通 PDM。详见<a href="#yestar-sales-appointment-stats">预约统计</a>。</p>
+<p class="desc">成都、深圳、广州、杭州、嘉兴五城共用流程。右栏加号建立未保存草稿；仅手机号码与是否精准预约必填。保存记录不发图，保存并发送使用本地官方视觉素材生成不含预计消费和精准预约的 900×1250 不可变 PNG，并加入锁定的当前聊天。静态原型不声称真实微信或 PDM 已完成。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry[艺星自然人单聊<br/>点击预约管理加号] --> Scope[锁定 raw tenant / 窗口 / 聊天 / 客户]
+    Scope --> Draft[建立未保存卡片草稿<br/>不写 appointments]
+    Draft --> Prefill[按当前门店客户资料预填姓名 / 手机<br/>脱敏号码不反推]
+    Prefill --> Edit[编辑客户图字段<br/>姓名 / 手机 / 项目 / 日期 / 时段 / 医生 / 医院]
+    Edit --> Project{预约项目}
+    Project -->|搜索命中| SelectProject[选择第一需求同源项目]
+    Project -->|无精确匹配| CreateProject[新建当前 raw tenant 项目]
+    Edit --> Hospital{选择医院?}
+    Hospital -->|是| Link[联动当前城市地址与医生候选]
+    Hospital -->|否 / 清空| Optional[医院 / 地址 / 医生保持选填空态]
+    Draft --> Internal[内部区<br/>预计消费选填 / 精准预约必填]
+    SelectProject --> Validate
+    CreateProject --> Validate
+    Link --> Validate
+    Optional --> Validate
+    Internal --> Validate{校验}
+    Validate -->|缺手机| PhoneError[字段提示：请填写手机号码<br/>保留草稿并聚焦]
+    Validate -->|缺精准预约| PreciseError[字段提示：请选择是否精准预约<br/>保留草稿并聚焦]
+    Validate -->|其余选填可空| Profile{姓名 / 手机与资料冲突?}
+    Profile -->|是| Confirm[显示旧值 → 新值<br/>确认后统一回写]
+    Profile -->|否| Action{底部动作}
+    Confirm -->|取消| Edit
+    Confirm -->|确认| Action
+    Action -->|保存记录| SaveOnly[写当前 raw tenant 预约<br/>右栏详情含内部字段]
+    Action -->|保存并发送| Generate[准备客户图片快照<br/>排除预计消费 / 精准预约 / 内部提示 / 控件]
+    Generate --> Visual[本地官方素材合成 900×1250 PNG<br/>深红背景 / 纸纹 / 单排城市名 / 全国连锁认证底栏]
+    Visual --> Commit{图片生成与作用域复验}
+    Commit -->|失败 / 变化| Rollback[不留半记录 / 半消息<br/>草稿保留可重试]
+    Commit -->|成功| Atomic[原子写预约记录 + 当前聊天图片消息]
+    Atomic --> Snapshot[历史图片不可变<br/>再次发送生成新快照]
+    SaveOnly --> Detail[右栏预约详情]
+    Snapshot --> Detail
+
+    style Entry fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Draft fill:#fff3e0,stroke:#e65100,color:#333
+    style Validate fill:#fff3e0,stroke:#e65100,color:#333
+    style Generate fill:#f3e5f5,stroke:#7b1fa2,color:#333
+    style Visual fill:#fce4ec,stroke:#c62828,color:#333
+    style Atomic fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style Rollback fill:#ffebee,stroke:#c62828,color:#333
+</pre>
+</div>
+
+<h2>31A. 历史预约管理流程（2026-05-04 / DR-066，已由 SPEC-YESTAR-PC-029@1.0.0 取代）</h2>
+<p class="desc"><strong>历史说明：</strong>以下空预约、咨询意向 / 预约院区旧字段及“同步艺星 PDM”成功文案只用于追溯，不再参与当前实现或验收。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Enter[打开聊天右侧信息栏] --> Init[ensureAppointments<br/>chat.appointments 初始化]
+    Init --> Title[渲染折叠标题<br/>📅 预约管理 n + 加号]
+    Title --> Folded{当前态}
+    Folded -->|折叠| ClickTitle[点击标题栏]
+    Folded -->|展开| ListView[列表项渲染]
+
+    ClickTitle --> Toggle[_aptExpanded 取反]
+    Toggle --> Render[renderSidebar 重渲染]
+    Render --> Folded
+
+    ListView --> ItemKind{isToday}
+    ItemKind -->|true| TodayItem[微信绿铃铛 + 加粗绿日期]
+    ItemKind -->|false| OtherItem[灰圆点 + 灰日期]
+
+    TodayItem --> ClickItem[点击列表项 stopPropagation]
+    OtherItem --> ClickItem
+    ClickItem --> OpenDetail[openAppointmentDetail<br/>openSlidePanel 滑出 250px 二级页]
+
+    OpenDetail --> Detail[详情卡片<br/>今日上门徽章+绿色日期块<br/>项目/意向/院区/医生/消费]
+    Detail --> Footer{底部按钮}
+    Footer -->|取消预约| WxConfirm[showWxConfirm<br/>取消后将同步至艺星 PDM 且无法恢复]
+    Footer -->|变更时间| OpenChange[openChangeAppointmentTime]
+
+    WxConfirm --> CC{用户选择}
+    CC -->|取消/遮罩| KeepDetail[关闭确认 保留详情]
+    CC -->|确定| Splice[splice 删除该 appointment]
+    Splice --> SyncPdmDel[同步艺星 PDM 删除]
+    SyncPdmDel --> CloseSlide[关闭滑出面板]
+    CloseSlide --> RenderSb[renderSidebar 重渲染]
+    RenderSb --> ToastDel[toast: 已取消预约 已同步 PDM]
+
+    Title --> AddBtn[点击加号 stopPropagation]
+    AddBtn --> NewApt[push 一条空 appointment<br/>id=apt+timestamp]
+    NewApt --> RenderAdd[renderSidebar]
+    RenderAdd --> OpenChange
+
+    OpenChange --> Modal[变更时间 420 模态<br/>预填 8 字段]
+    Modal --> FieldKind{字段}
+    FieldKind -->|预约日期| DatePicker[wxDatePicker 日期选择器<br/>复用编辑客户信息建档时间组件]
+    FieldKind -->|预约时段| TimePop[独立浮窗 2 列 grid<br/>13 槽 08:00-21:00 每小时]
+    FieldKind -->|项目/意向/院区/医生| Selects[原生 select 下拉]
+    FieldKind -->|预计消费| NumInput[number input]
+    FieldKind -->|是否精准预约 必填| PreciseSeg[段选按钮 是/否<br/>选中微信绿底白字 默认不预选]
+
+    TimePop --> SlotPick[点击时段 微信绿底高亮]
+    SlotPick --> Modal
+    DatePicker --> Modal
+    Selects --> Modal
+    NumInput --> Modal
+    PreciseSeg --> Modal
+
+    Modal --> SaveBtn{底部按钮}
+    SaveBtn -->|取消| CloseModal[关闭弹窗 不写]
+    SaveBtn -->|保存 微信绿| PreciseChk{是否精准预约 已选?}
+    PreciseChk -->|否| ToastReq[toast: 请选择是否精准预约<br/>拦截 不关闭 不写回]
+    PreciseChk -->|是| SaveApt[写回 chat.appointments i]
+    SaveApt --> SyncPdmSave[同步艺星 PDM 新增/改期]
+    SyncPdmSave --> CloseModal2[closeChangeAppointmentTime]
+    CloseModal2 --> RenderSb2[renderSidebar]
+    RenderSb2 --> RefreshDetail{详情面板仍打开?}
+    RefreshDetail -->|是| ReopenDetail[openAppointmentDetail 同 id]
+    RefreshDetail -->|否| ToastSave[toast: 预约已更新 已同步 PDM]
+    ReopenDetail --> ToastSave
+
+    style Enter fill:#e3f2fd,stroke:#1565c0,color:#333
+    style TodayItem fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style WxConfirm fill:#fff3e0,stroke:#e65100,color:#333
+    style Splice fill:#ffebee,stroke:#c62828,color:#333
+    style SyncPdmDel fill:#f3e5f5,stroke:#7b1fa2,color:#333
+    style SyncPdmSave fill:#f3e5f5,stroke:#7b1fa2,color:#333
+    style SaveApt fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style Modal fill:#e3f2fd,stroke:#1565c0,color:#333
+    style TimePop fill:#fff3e0,stroke:#e65100,color:#333
+    style ToastDel fill:#fff9c4,stroke:#f57f17,color:#333
+    style ToastSave fill:#fff9c4,stroke:#f57f17,color:#333
+</pre>
+</div>
+
+<h2>31.1 右侧信息栏原微信 / 原企微标签流程（SPEC-YESTAR-PC-050@1.0.0）</h2>
+<p class="desc">聊天与通讯录的普通自然人好友在最后一类业务记录 / 录音记录之后、好友删除之前显示只读平台标签卡；标题与字段由当前工作号创建时已知的平台类型决定。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Open[聊天或通讯录打开对象] --> Check{艺星普通自然人好友?}
+    Check -->|否| Skip[不展示平台标签卡]
+    Check -->|是| Provider{当前工作号 provider}
+    Provider -->|qw| Qw[标题 原企微标签<br/>读取当前账号 qwLabels]
+    Provider -->|eyun 或空| Wx[标题 原微信标签<br/>读取当前账号 wxLabels]
+    Qw --> State{读取状态}
+    Wx --> State
+    State -->|有值| Chips[浅绿 chip 自动换行<br/>企微可提示所属分组]
+    State -->|空| Empty[显示 --]
+    State -->|失败| Error[显示 标签读取失败 可重试]
+    Chips --> Position[最后业务记录或录音后<br/>好友删除前]
+    Empty --> Position
+    Error --> Position
+    Position --> ReadOnly[只读 不编辑 不同步<br/>门店 账号 客户三重隔离]
+
+    style Open fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Chips fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style Empty fill:#f5f5f5,stroke:#999,color:#666
+    style Position fill:#fff3e0,stroke:#e65100,color:#333
+    style Error fill:#ffebee,stroke:#d32f2f,color:#333
+    style ReadOnly fill:#f3e5f5,stroke:#7b1fa2,color:#333
+</pre>
+</div>
+
+<h2>32. AI 客户等级 / AI 需求 历次分析流程（2026-05-07 新增）</h2>
+<p class="desc">AI 模型自动判定客户等级（客户/A/B/C/D）和需求方向（17 项第一需求选项之一），结果以只读徽章 / 蓝字字段形式展示。销售点击后通过气泡查看历次分析记录，再点单条进入详情弹窗（含判定结论 / 关键信号 / 跟进建议 / 模型说明）。第一需求(AI) 与 第二需求(AI) 字段无气泡，单击直接进详情。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry{入口} -->|聊天头部 AI 等级徽章| Pop1[弹气泡<br/>列出历次 AI 等级分析]
+    Entry -->|右栏「最近需求(AI)」蓝字| Pop2[弹气泡<br/>列出历次 AI 需求分析]
+    Entry -->|右栏「第一需求(AI)」蓝字| Detail3[直接打开详情弹窗<br/>第一需求 AI 分析]
+    Entry -->|右栏「第二需求(AI)」蓝字| Detail4[直接打开详情弹窗<br/>第二需求 AI 分析]
+
+    Pop1 --> Item1[点击单条历史记录]
+    Pop2 --> Item2[点击单条历史记录]
+
+    Item1 --> Detail1[详情弹窗·等级<br/>本次判定 vN + 客户名 + 等级徽章<br/>一、判定结论<br/>二、关键信号<br/>三、跟进建议<br/>四、模型说明 + 置信度]
+    Item2 --> Detail2[详情弹窗·需求<br/>本次判定 vN + 客户名 + 需求胶囊<br/>一、需求概要<br/>二、关键证据<br/>三、推荐切入话术<br/>+ 模型版本与置信度]
+
+    Detail1 --> Drag[弹窗顶栏可拖动<br/>z-index 6000]
+    Detail2 --> Drag
+    Detail3 --> Drag
+
+    Pop1 -.->|点击外部| Close1[关闭气泡]
+    Pop2 -.->|点击外部| Close2[关闭气泡]
+
+    SwitchChat[切换聊天] -.-> Close1
+    SwitchChat -.-> Close2
+
+    style Pop1 fill:#fff3e0,stroke:#e65100,color:#333
+    style Pop2 fill:#fff3e0,stroke:#e65100,color:#333
+    style Detail1 fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style Detail2 fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style Detail3 fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style Drag fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Close1 fill:#f5f5f5,stroke:#999,color:#666
+    style Close2 fill:#f5f5f5,stroke:#999,color:#666
+</pre>
+</div>
+
+<!-- 流程图32.1：朋友圈顶部点赞 / 评论通知分流（2026-08-06，SPEC-YESTAR-PC-008） -->
+<h2>32.1 朋友圈顶部点赞 / 评论通知分流</h2>
+<p class="desc">成都艺星 PC 朋友圈左上角将原钟形互动入口拆为点赞与评论两个独立按钮。两类入口各自显示未读数、列表和已读状态；当前类型与渠道/人设号筛选联动，帖子级互动菜单不变。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Enter[打开朋友圈主窗口] --> Toolbar[左上角工具栏]
+    Toolbar --> LikeBtn[心形 点赞按钮<br/>点赞未读角标]
+    Toolbar --> CommentBtn[评论气泡 评论按钮<br/>评论未读角标]
+    LikeBtn --> LikeAction{面板状态}
+    CommentBtn --> CommentAction{面板状态}
+    LikeAction -->|关闭或评论列表| LikeList[点赞列表]
+    LikeAction -->|已打开点赞列表| ClosePanel[关闭面板]
+    CommentAction -->|关闭或点赞列表| CommentList[评论列表]
+    CommentAction -->|已打开评论列表| ClosePanel
+    LikeList --> LikeRead[只清当前筛选内点赞未读]
+    CommentList --> CommentRead[只清当前筛选内评论未读]
+    LikeList --> LikeMore[查看更多 → 点赞历史分页]
+    CommentList --> CommentMore[查看更多 → 评论历史分页]
+    LikeList --> Detail[点击通知 → 关联朋友圈详情]
+    CommentList --> Detail
+    Toolbar --> Keep[帖子右侧 ··· 入口和其他工具保持原规则]
+
+    style LikeBtn fill:#fff0f3,stroke:#f5222d,color:#333
+    style CommentBtn fill:#eef4ff,stroke:#576b95,color:#333
+    style Keep fill:#f5f5f5,stroke:#999,color:#333
+</pre>
+</div>
+
+<!-- 流程图33：朋友圈详情页评论交互（2026-05-18 新增，与碎银同源） -->
+<h2>33. 朋友圈详情页评论交互（2026-05-18 新增，与碎银同源）</h2>
+<p class="desc">详情页按人设号分组展示互动。每个人设组首条评论旁有一个纯标识气泡图标（不可点，表示"以下是评论内容"）。回复触发由"点击回复图标"改为"单击他人评论行"；自己/isSelf（聂敏）的评论不可回复。点击点赞或评论好友的头像/昵称弹出好友信息卡片，「聊天记录」跳转通讯录对应单聊，且朋友圈弹窗保持原地不关闭。<br/>2026-05-18 补充：该卡片在<strong>信息流(feed)</strong>点赞人/评论好友昵称处也用同一逻辑触发；朋友圈/个人朋友圈面板改为 body 顶层浮窗，修复"通讯录(iframe)视图下点导航朋友圈打不开"的 Bug，任意模块下都能打开。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Detail[进入朋友圈详情页<br/>按人设号分组渲染] --> FirstIcon[每组首条评论左侧<br/>纯标识图标 不可点]
+    Detail --> ClickArea{点击位置}
+    ClickArea -->|他人评论行| LockReply[展开回复输入区<br/>锁定该评论所属人设]
+    ClickArea -->|自己/isSelf 评论行| NoReply[无点击态<br/>不可回复自己评论]
+    ClickArea -->|点赞人头像 / 评论好友头像或昵称| FriendCard[弹好友信息卡片<br/>头像+姓名+性别图标+列表展示名+微信号/地区]
+    ClickArea -->|·· 菜单 &gt; 评论| Picker[picker 态<br/>选 published 人设]
+    FriendCard --> CardBtn{点击}
+    CardBtn -->|聊天记录| JumpChat[selectChat 跳转对应单聊<br/>朋友圈弹窗保持原地不关闭<br/>仅关卡片本身]
+    CardBtn -->|点击遮罩| CloseCard[仅关闭卡片]
+    LockReply --> Send[发送 → 写 comments]
+    Picker --> Send
+    Send --> ReRenderD[详情页重渲染]
+
+    style FriendCard fill:#fce4ec,stroke:#c2185b,color:#333
+    style JumpChat fill:#e3f2fd,stroke:#1565c0,color:#333
+    style NoReply fill:#ffebee,stroke:#e53935,color:#333
+    style FirstIcon fill:#f5f5f5,stroke:#999,color:#333
 </pre>
 </div>
 
 </div>
+
+<section id="message-favorite-flow">
+  <h2>消息右键「收藏」与归档、搜索、复用流程（SPEC-PC-CHAT-015@1.2.2）</h2>
+  <pre class="mermaid">
+flowchart TD
+  A["右键点击一条收发消息"] --> B{"消息类型可收藏?"}
+  B -- "否：语音/未列类型" --> C["不展示收藏"]
+  B -- "是：文字/普通链接/9 类素材" --> D["按固定顺序展示收藏"]
+  D --> E{"点击收藏"}
+  E --> F{"同门店同账号是否已存在?"}
+  F -- "是" --> G["提示已收藏，不重复新增"]
+  F -- "否" --> H{"归档类型?"}
+  H -- "是" --> I["写入我的相册，并同步全部"]
+  H -- "文字/普通链接" --> J["写入资料库首个文字和链接<br/>并同步我的/全部"]
+  H -- "其他七类" --> N["写入资料库对应专类"]
+  I --> K["提示收藏成功"]
+  J --> K
+  N --> K
+  J --> O["按正文或链接标题/摘要/URL搜索"]
+  O --> P["发送原正文或原始URL文本<br/>普通链接不转专用卡片"]
+  E --> L{"写入失败?"}
+  L -- "是" --> M["提示失败，不生成记录"]
+  </pre>
+</section>
+
+<section id="message-translation-flow">
+  <h2>文字消息原位翻译流程（SPEC-PC-CHAT-020@1.0.0）</h2>
+  <pre class="mermaid">
+flowchart TD
+  A["右键一条消息"] --> B{"已成功收发、未撤回、可读取的普通文字?"}
+  B -- "否" --> C["不展示翻译，保留既有菜单"]
+  B -- "是" --> D{"原文是简体中文?"}
+  D -- "是" --> C
+  D -- "否" --> E{"当前译文状态"}
+  E -- "未展开或失败" --> F["菜单：复制 → 翻译 → 转发"]
+  E -- "已展开" --> G["菜单：复制 → 取消翻译 → 转发"]
+  F --> H["点击翻译，原文下显示翻译中…"]
+  H --> I{"翻译结果"}
+  I -- "成功" --> J["保留原文，紧邻显示简体中文译文"]
+  I -- "失败" --> K["显示暂时无法翻译，请重试"]
+  K --> F
+  G --> L["点击取消翻译，仅隐藏译文"]
+  L --> F
+  J --> M{"用户后续动作"}
+  M -- "切换会话后返回" --> J
+  M -- "整体刷新" --> F
+  </pre>
+</section>
+
+<section id="personal-card-send-flow">
+  <h2>当前聊天发送个人名片流程</h2>
+  <pre class="mermaid">
+flowchart TD
+  A["点击工具栏个人名片"] --> B["锁定门店、窗口、当前聊天与发送人设号"]
+  B --> C["聚合当前门店、同人设号的自然人好友"]
+  C --> D{"好友数据状态"}
+  D -- "读取失败" --> E["提示读取失败，可重试或关闭"]
+  D -- "无好友" --> F["提示当前人设号暂无可发送好友名片"]
+  D -- "有好友" --> G["按备注名、昵称、微信号搜索"]
+  G --> H{"关键词有匹配?"}
+  H -- "否" --> I["提示没有找到相关好友，可清空搜索"]
+  H -- "是" --> J["单选好友"]
+  J --> K["保留并调暗选择层，打开 PC 居中确认"]
+  K --> L["核对接收聊天、人设号与名片，可填留言和表情"]
+  L --> M{"发送前门店、窗口、聊天、人设号与好友关系仍有效?"}
+  M -- "否" --> N["阻断发送，提示重新发起或刷新候选"]
+  M -- "是" --> O["禁用发送按钮并提交一次"]
+  O --> P{"发送结果"}
+  P -- "失败" --> Q["保留确认内容，提示重试"]
+  P -- "成功" --> R["先写入个人名片，再写入非空留言"]
+  R --> S["摘要更新为个人名片并滚动到最新消息"]
+  </pre>
+</section>
 
 <script>
   mermaid.initialize({
@@ -467,5 +1857,1241 @@ flowchart TD
     }
   });
 </script>
+
+<h2>34. 回访日程模块（2026-05-20 新增，与碎银同源）</h2>
+<p class="desc">左侧导航「回访」按钮打开回访 modal,三层视图(月历→日详情→好友详情)+ 跳聊天闪烁高亮。Modal 标准 titlebar(返回/最小化/最大化/关闭)+ 8 边角 resize handle。类别筛选(全部/快速回访/交付回访/交付未反馈回访)用微信气泡风格。每条 record 关联 chatData.id,点「发起回访」精确跳对应聊天 + 平滑滚动 + 列表项黄底绿边闪 3 下。详见 PRD 6.16。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    NavBtn[左侧导航 回访 按钮] -->|click| OpenModal[打开回访 Modal<br/>三层视图栈]
+    OpenModal --> CalView[月历视图 默认<br/>方格徽章 N 人 大于 999 → 999+<br/>今日绿边框]
+
+    CalView -->|click 某日| DayView[日详情视图<br/>N 人待回访 绿粗 + ‹日期› + 类别筛选<br/>按好友聚合 / 50 条/页分页]
+
+    DayView -->|click 某好友| FriendView[好友回访详情 第三层<br/>头像 + 昵称组合 + 人设号<br/>3 tab:未回访/已回访/所有]
+
+    FriendView --> Groups[按日期分组卡片<br/>仅展示今日及以前<br/>今日浅绿 + 今日 胶囊<br/>逾期浅红 + 已逾期 胶囊<br/>普通浅蓝灰]
+
+    Groups --> Card[单条卡片<br/>类别 / 回访日期红 / 描述]
+
+    Card --> BtnState{按钮三态}
+    BtnState -->|date 大于 today| FutBtn[未到回访日期<br/>灰色禁用]
+    BtnState -->|可发起| PendBtn[发起回访 绿色可点]
+    BtnState -->|status=done| DoneBtn[已回访 灰色勾]
+
+    PendBtn -->|click| Action[1. record.status=done<br/>2. 重渲染详情按钮变灰<br/>3. fuFlashChatId = chatId<br/>4. 关 modal + switchNav 'chat'<br/>5. selectChat rec.chatId<br/>6. scrollIntoView smooth center<br/>7. 黄底绿边闪 3 下 1.2s]
+
+    Action --> Done[聊天面板加载完成<br/>左侧列表对应项高亮]
+
+    FriendView -->|titlebar 返回| DayView
+    DayView -->|titlebar 返回| CalView
+    DayView -->|‹ / › 翻日| DayView
+
+    Filter[类别筛选 气泡按钮] -->|click| Bubble[微信气泡菜单<br/>选中绿色+✓勾]
+    Bubble -->|pick| FilterSync[fuState.filterType 共享<br/>两个视图按钮同步]
+    FilterSync --> CalView
+    FilterSync --> DayView
+
+    style NavBtn fill:#fff3e0,stroke:#e65100,color:#333
+    style CalView fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style DayView fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style FriendView fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style Bubble fill:#fff3e0,stroke:#e65100,color:#333
+    style PendBtn fill:#e8f7ee,stroke:#07c160,color:#07c160
+    style FutBtn fill:#f5f5f5,stroke:#bbb,color:#999
+    style DoneBtn fill:#f5f5f5,stroke:#bbb,color:#999
+    style Action fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Done fill:#fffbe1,stroke:#07c160,color:#333
+</pre>
+</div>
+
+<h2>35. 发送语音消息流程（2026-05-28 重做，与碎银同源）</h2>
+<p class="desc">输入工具栏最右贴边的麦克风按钮（圆+三声波，与 APP 端一致；tooltip「发语音（按住右Alt）」）。两种触发：①点击 mic ②按住右 Alt。工具栏行内原地切换为录音条（不影响输入框/草稿）：左 X 取消 + 灰胶囊（绿波点 / ≤10s 倒计时绿字「N&quot;后将自动发送」）+ 绿圆 ↑ 发送。hover 胶囊 → 整体合并为绿色「···· 发送 ····」按钮。录满 60 秒自动发送（cap 60s）。窄屏其他按钮折叠到「&gt;&gt;」。<strong>按住右 Alt：</strong>胶囊默认整体绿「···· 松开 发送 ····」+ 胶囊下方灰字「按下 退格键 (←) 取消」；松手发送，Backspace 取消；X 和 ↑ 都隐藏。优先 MediaRecorder + getUserMedia 真录音，拒绝/不支持走 Web Audio 合成 wav 兜底。详见 PRD §发送语音消息、设计规范 §35。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Trigger{触发方式} -->|click mic| Enter[startVoiceRecord<br/>toolbar.classList.add recording<br/>胶囊渲染 7 波点]
+    Trigger -->|keydown AltRight| AltStart[startVoiceRecord<br/>+ _vrSetAltMode true<br/>toolbar.classList.add alt<br/>group data-alt 1<br/>hover-text 切 松开 发送<br/>hint 显示 按下退格键 取消]
+
+    Enter --> TryReal{尝试真录音<br/>getUserMedia + MediaRecorder}
+    AltStart --> TryReal
+
+    TryReal -->|允许| RealRec[MediaRecorder.start<br/>webm/opus → mp4]
+    TryReal -->|拒绝/不支持| Fallback[_vrUsingMock=true<br/>toast 未授权麦克风]
+
+    RealRec --> Tick[每 250ms tick<br/>累计 sec / 检查溢出]
+    Fallback --> Tick
+
+    Tick --> CheckRemaining{remaining = 60 - sec}
+    CheckRemaining -->|>10s| Dots[胶囊保持波点<br/>_vrPillMode dots]
+    CheckRemaining -->|≤10s| Countdown[胶囊切倒计时<br/>N後將自動發送 绿字<br/>_vrPillMode countdown<br/>group data-mode countdown]
+    CheckRemaining -->|≤0| AutoSend[_vrAutoSendTriggered=true<br/>sendVoiceRecord cap sec=60]
+
+    Dots --> WaitAction{用户操作}
+    Countdown --> WaitAction
+
+    WaitAction -->|click X / keydown Backspace| Cancel[cancelVoiceRecord<br/>MediaRecorder.stop 静默<br/>释放 stream tracks<br/>toast 已取消录音]
+    WaitAction -->|click 胶囊+↑ / keyup AltRight / 自动 60s| Send{_vrUsingMock?}
+    WaitAction -->|hover 胶囊| HoverOverlay[overlay 显示<br/>···· 发送 ····<br/>胶囊/↑ visibility hidden]
+
+    HoverOverlay --> WaitAction
+
+    Send -->|真录音| StopRec[MediaRecorder.stop<br/>Blob → URL.createObjectURL]
+    Send -->|mock| MockBlob[OfflineAudioContext 合成<br/>triangle 220Hz 跳频<br/>→ wav Blob URL]
+
+    StopRec --> Close[_closeVoiceModal<br/>清 recording/alt/overflow class<br/>清 dataset.hover/alt/mode<br/>hint 隐藏 hover-text 回 发送]
+    MockBlob --> Close
+    Close --> PushMsg[push voice 消息到 currentChat<br/>type voice + audioUrl + duration cap 60]
+
+    PushMsg --> Render[renderMessages 渲染气泡<br/>绿底 + 喇叭 + X″ 时长<br/>下方虚线框 原型图未接入 ASR]
+
+    Render --> Click{用户点气泡}
+    Click -->|有 audioUrl| PlayReal[playRecordedVoice<br/>new Audio + play<br/>气泡加 voice-playing class]
+    Click -->|无 audioUrl 老 mock| PlayTTS[playVoice<br/>SpeechSynthesis 朗读 voiceText]
+
+    style Trigger fill:#fff3e0,stroke:#e65100,color:#333
+    style Enter fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style AltStart fill:#e0f7e0,stroke:#07c160,color:#07c160
+    style RealRec fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Fallback fill:#fff3e0,stroke:#e65100,color:#333
+    style Countdown fill:#fffbe1,stroke:#07c160,color:#07c160
+    style AutoSend fill:#e8f7ee,stroke:#07c160,color:#07c160
+    style Cancel fill:#fce4ec,stroke:#c2185b,color:#333
+    style HoverOverlay fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style PushMsg fill:#e8f7ee,stroke:#07c160,color:#07c160
+    style Render fill:#fffbe1,stroke:#07c160,color:#333
+    style PlayReal fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style PlayTTS fill:#f3e5f5,stroke:#6a1b9a,color:#333
+</pre>
+</div>
+
+<h2>36. 好友归属-改派 五步向导（2026-05-28 新增）</h2>
+<p class="desc"><strong>091 适用边界：</strong>统一转交（SPEC-SUIYIN-091@1.8.2）只变当前接待人，不改客户永久归属/开发人，与本节有权限的正式归属改派不同。正式改派前明确提示会结束有效转交关系，成功后旧关系和旧拿回操作不能覆盖新归属。</p>
+<p class="desc"><strong>历史资料边界（SPEC-YESTAR-PC-065@1.1.0）：</strong>本节记录 2026-05-28 改派设计。本次未核实当前群发主原型中的改派运行入口；不据此宣称已验证，也不将本次群发搜索、同群下拉和必选校验自动扩展到改派。</p>
+<div class="flow-section">
+<pre class="mermaid">
+flowchart TD
+    Entry[通讯录顶部「好友归属」图标] --> Popover[气泡弹出<br/>归属改派 / 改派记录]
+    Popover -->|点改派| Open[openFriendOwnershipReassign<br/>初始化 bcFpState + forsState<br/>渲染五步骨架]
+
+    Open --> S1[第①步 筛选选中<br/>CRM 19 维筛选 + 表格勾选<br/>分页/全选/范围全选]
+    S1 -->|下一步| Gate1{至少勾选 1 人}
+    Gate1 -->|否| Toast1[toast 请先勾选至少一位好友]
+    Toast1 --> S1
+    Gate1 -->|是| S2[第②步 排除筛选<br/>条件批量执行排除<br/>表格逐行/按页排除]
+
+    S2 -->|下一步| S3[第③步 搜索添加<br/>按昵称/名称/手机号<br/>从补充池勾选加入]
+    S3 -->|下一步| S4[第④步 确认名单<br/>筛选+补充合并<br/>逐行取消可移除]
+
+    S4 -->|下一步| Gate4{当前名单 > 0}
+    Gate4 -->|否| Toast4[toast 当前名单为空]
+    Toast4 --> S4
+    Gate4 -->|是| S5[第⑤步 指定销售<br/>搜索 + 单选下拉<br/>summary + footer 同步刷新]
+
+    S5 -->|确认改派| Gate5{已选目标销售}
+    Gate5 -->|否| Toast5[toast 请先指定改派给哪位销售]
+    Toast5 --> S5
+    Gate5 -->|是| Confirm[关闭弹窗 + toast<br/>已将 N 位好友改派给「XXX」]
+    Confirm --> Future[未来这些好友的聊天<br/>只分配给指定销售<br/>后端规则待定]
+
+    S2 -->|上一步| S1
+    S3 -->|上一步| S2
+    S4 -->|上一步| S3
+    S5 -->|上一步| S4
+
+    Entry -. 同时存在 .-> History[改派记录入口<br/>气泡里第二项 占位]
+
+    style Entry fill:#fff3e0,stroke:#e65100,color:#333
+    style Popover fill:#e3f2fd,stroke:#1565c0,color:#333
+    style S1 fill:#e8f5e9,stroke:#07c160,color:#333
+    style S2 fill:#e8f5e9,stroke:#07c160,color:#333
+    style S3 fill:#e8f5e9,stroke:#07c160,color:#333
+    style S4 fill:#e8f5e9,stroke:#07c160,color:#333
+    style S5 fill:#fffbe1,stroke:#07c160,color:#07c160
+    style Confirm fill:#e8f7ee,stroke:#07c160,color:#07c160
+    style Future fill:#f5f5f5,stroke:#999,color:#666
+    style Toast1 fill:#fce4ec,stroke:#c2185b,color:#333
+    style Toast4 fill:#fce4ec,stroke:#c2185b,color:#333
+    style Toast5 fill:#fce4ec,stroke:#c2185b,color:#333
+    style History fill:#f5f5f5,stroke:#bbb,color:#999
+</pre>
+</div>
+
+<h2>37. 改派记录弹窗 + 撤回改派流程（2026-05-28 增强）</h2>
+<div class="flow-section">
+<pre class="mermaid">
+flowchart TD
+    Entry[通讯录顶部「好友归属」气泡<br/>→ 点「改派记录」] --> Open[openFriendOwnershipHistory<br/>初始化记录弹窗 + 居中 panel]
+
+    Open --> Render[渲染 25 条 mock 改派记录<br/>12 列表格 + 首列复选框]
+    Render --> Container[弹窗布局<br/>筛选区/搜索栏固定顶部<br/>表格中段双向滚动<br/>分页器固定底部]
+
+    Container --> UserOps{用户操作}
+    UserOps -->|筛选| Filter[5 维筛选<br/>修改人/前归属/后归属/时间/好友搜索<br/>实时 foHRender]
+    UserOps -->|分页| Pager[切档 10/50/100/200/500<br/>+ 页码导航]
+    UserOps -->|拖动/缩放| DragResize[panel 移位 + 8 边/角 resize<br/>复用 startReassignDrag/Resize<br/>closest 找 panel]
+    UserOps -->|勾选记录| Check[行 checkbox / 表头当前页全选<br/>foHState.checkedIds Set]
+
+    Filter --> Render
+    Pager --> Render
+
+    Check --> RevertBtn{撤回按钮显示选中数}
+    RevertBtn -->|N>0| Enabled[「撤回改派 (N)」按钮启用<br/>红色 #e64340]
+    RevertBtn -->|N=0| Disabled[「撤回改派」按钮 disabled<br/>灰色]
+
+    Enabled -->|点击| Confirm{confirm 二次确认<br/>「确定撤回 N 条记录吗？」}
+    Confirm -->|取消| Render
+    Confirm -->|确定| Revert[从 foHMockRecords 删除选中条<br/>清空 checkedIds<br/>重渲染]
+    Revert --> Toast[toast 已撤回 N 条改派记录<br/>好友归属已回滚]
+
+    Entry -. 同时 .-> Picker[改派 picker 五步向导<br/>气泡第一项「归属改派」<br/>详见 §36]
+
+    style Entry fill:#fff3e0,stroke:#e65100,color:#333
+    style Container fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Render fill:#e8f5e9,stroke:#07c160,color:#333
+    style Enabled fill:#fce4ec,stroke:#c2185b,color:#c2185b
+    style Disabled fill:#f5f5f5,stroke:#bbb,color:#999
+    style Confirm fill:#fff8e1,stroke:#f57c00,color:#333
+    style Revert fill:#fce4ec,stroke:#c2185b,color:#333
+    style Toast fill:#e8f7ee,stroke:#07c160,color:#07c160
+    style Picker fill:#f5f5f5,stroke:#bbb,color:#999
+</pre>
+</div>
+
+<h2>38. 声纹注册流程（2026-06-24 新增，与碎银同源）</h2>
+<div class="flow-section">
+<pre class="mermaid">
+flowchart TD
+    Entry["设置 → 账号与存储<br/>存储卡片下方「声纹注册」卡片"] --> CardState{入口卡片状态}
+    CardState -->|未注册| BtnReg["绿色「注册声纹」按钮"]
+    CardState -->|已注册| RegCard["副标题「已注册声纹」绿字<br/>+ 试听 / 重新注册"]
+
+    BtnReg -->|openVoiceprint| Idle["弹窗·朗读准备态<br/>提示「用 30～45 秒朗读」<br/>+ 固定朗读文案 + mic 图标"]
+    RegCard -->|重新注册 openVoiceprint| Idle
+    RegCard -->|试听| Audition["回放最近声纹录音<br/>（后端音频接口待定，原型示意）"]
+
+    Idle -->|取消| Close["关闭弹窗"]
+    Idle -->|开始录音 startVoiceprintRecord| Recording["弹窗·录音态<br/>保留朗读文案边录边读<br/>大号倒计时 45→0"]
+
+    Recording -->|倒计时到 0 自动停| Done["弹窗·完成确认态<br/>绿色 ✓「录音完成，可试听后确认注册」"]
+    Recording -->|完成录音 finishVoiceprintRecord| Done
+
+    Done -->|试听| Audition
+    Done -->|重新录制 startVoiceprintRecord| Recording
+    Done -->|确认注册 confirmVoiceprint| Confirmed["关闭弹窗<br/>入口卡片切为已注册态<br/>+ toast 声纹注册成功"]
+    Confirmed --> RegCard
+
+    style Entry fill:#fff3e0,stroke:#e65100,color:#333
+    style Idle fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Recording fill:#fce4ec,stroke:#c2185b,color:#333
+    style Done fill:#e8f5e9,stroke:#07c160,color:#333
+    style Confirmed fill:#e8f7ee,stroke:#07c160,color:#07c160
+    style RegCard fill:#e8f7ee,stroke:#07c160,color:#07c160
+    style Audition fill:#f5f5f5,stroke:#bbb,color:#999
+    style Close fill:#f5f5f5,stroke:#bbb,color:#999
+</pre>
+</div>
+
+<!-- 流程图39：销售微信绑定流程 -->
+<h2>39. 销售微信绑定流程（2026-06-25 新增，与碎银同源）</h2>
+<p class="desc">个人资料气泡内的「销售微信」卡片，未绑定时显示虚线「待绑定」占位；点击卡片打开绑定弹窗，按昵称/微信号搜索并单选一个微信完成绑定，已绑定后可点开改绑。聊天页与通讯录页同源。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Card[个人资料气泡·销售微信卡片] --> St{是否已绑定?}
+    St -->|否| Empty[显示虚线待绑定占位 + 号]
+    St -->|是| Bound[显示头像 + 微信昵称]
+
+    Empty -->|点击卡片| Modal[打开绑定销售微信弹窗]
+    Bound -->|点击卡片| Modal
+
+    Modal --> Search[按昵称/微信号搜索候选]
+    Search --> List[候选列表：头像+昵称+微信号]
+    List --> Pick[单选一个微信 绿色单选点]
+    Pick --> Btn{底部按钮}
+    Btn -->|未选中| Disabled[绑定按钮置灰]
+    Btn -->|点击绑定| Done[卡片回显已绑定 + toast]
+    Btn -->|取消/点外部| Close[关闭弹窗]
+    Done --> Bound
+
+    style Card fill:#e8f5e9,stroke:#07c160,color:#333
+    style Modal fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Done fill:#e8f7ee,stroke:#07c160,color:#07c160
+    style Empty fill:#f5f5f5,stroke:#bbb,color:#999
+</pre>
+</div>
+<!-- 流程图40：销售统计·拉新统计 -->
+<h2>40. 销售统计·拉新与预约统计入口（2026-09-20，SPEC-YESTAR-PC-057@1.0.0）</h2>
+<p class="desc">个人资料气泡底部「销售统计」入口，打开居中弹窗（左导航+右内容）。默认「拉新统计」，五城艺星下方新增<a href="#yestar-sales-appointment-stats">预约统计</a>；本图保留拉新流程，预约按创建销售与可读客户范围另行汇总。拉新统计归属当前销售本人；含时间范围筛选、统计卡片、渠道分布、拉新明细。艺星租户为全量形态。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry[个人资料气泡·销售统计入口] -->|点击| Modal[销售统计弹窗 左导航+右内容]
+    Modal --> Nav[左侧导航：默认拉新 / 五城预约统计]
+    Nav -->|预约统计| Appointment[本人创建且可读的预约<br/>生成时间或预约时间筛选 详见057流程]
+    Nav --> View[拉新统计：归属当前销售本人]
+    View --> Range[时间范围 今日/本周/本月默认/全部 实时刷新]
+    View --> Cards[新增好友/已建档/已成交/转化率 四卡]
+    View --> Chan[渠道分布 横向占比条]
+    View --> Table[拉新明细 客户/渠道/添加时间/接待人设号/等级/状态]
+    Table --> Pg[每页10条 分页器固定底部右侧]
+
+    style Entry fill:#e8f5e9,stroke:#07c160,color:#333
+    style Modal fill:#e3f2fd,stroke:#1565c0,color:#333
+    style View fill:#e8f7ee,stroke:#07c160,color:#07c160
+</pre>
+</div>
+
+<!-- 流程图41：快捷话术 F1-F12 绑定流程 -->
+<h2>41. 快捷话术 F1-F12 绑定流程（2026-07-03 新增）</h2>
+<p class="desc">话术面板新增「快捷」tab，仅该 tab 显示 F1-F12 绑定表；公共、部门、私有继续展示原有话术列表。绑定时通过搜索选择器快速定位公共/部门/私有话术。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry[聊天输入区工具栏·话术] --> Panel[话术面板]
+    Panel --> Tabs{选择 tab}
+    Tabs -->|公共/部门/私有| Normal[渲染原有话术列表]
+    Tabs -->|快捷| Quick[F1-F12 快捷绑定列表]
+
+    Quick --> Slot[点击绑定框]
+    Slot --> Picker[选择已有话术弹层]
+    Picker --> Source[来源筛选：全部/公共/部门/私有]
+    Picker --> Search[搜索名称/分类/内容]
+    Source --> Results[结果：4级套话术 + 5级单条消息]
+    Search --> Results
+    Results --> Bind[点击结果完成绑定]
+    Bind --> Quick
+
+    Hotkey[聊天窗口按 F1-F12] --> Guard{焦点是否允许快捷发送}
+    Guard -->|否| Skip[不触发]
+    Guard -->|是| Type{绑定类型}
+    Type -->|4级| SendAll[发送整套话术]
+    Type -->|5级| SendOne[发送单条消息]
+
+    style Quick fill:#e8f7ee,stroke:#07c160,color:#333
+    style Picker fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Normal fill:#f5f5f5,stroke:#bbb,color:#333
+</pre>
+</div>
+
+<!-- 流程图42：通讯录只读会话实时更新与消息派生操作 -->
+<h2>42. 通讯录只读会话实时更新与消息派生操作（DR-016/070/071 / SPEC-PC-CHAT-079@1.0.1）</h2>
+<p class="desc">当前通讯录会话实时追加消息，联系人列表仍由用户主动刷新；消息选择、转发、添加话术与存为文档均与聊天页同源。所有门店的选中消息按原序生成一个微信样式 PDF，保留左右气泡、当前可见头像、昵称、原时间和可提取内容；导出不触发接手、分配、发起聊天或输入能力。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry["通讯录选择联系人"] --> Subscribe["订阅当前会话消息流"]
+    Subscribe --> Incoming{"收到新消息"}
+    Incoming -->|当前联系人| Dedup["按 msgId/id/seq 去重"]
+    Dedup --> Append["实时追加到消息区"]
+    Append --> Stale["联系人列表摘要/时间/排序保持不变"]
+    Stale --> Hint["顶部显示 有新消息了，点击刷新排序"]
+    Hint -->|用户点击| Refresh["应用列表快照并更新排序"]
+    Incoming -->|其他联系人| Hint
+
+    Entry --> Operate{"只读消息操作"}
+    Operate -->|右键多选 / 空白处框选| Multi["进入聊天页同款多选态"]
+    Multi --> Actions{"逐条转发 / 合并转发 / 添加话术 / 存为文档 / 关闭"}
+    Actions -->|转发| Forward["打开聊天页完全一致的 640×520 转发弹窗"]
+    Forward --> Pick["最近转发 / 我的微信 / 群接待与转发身份"]
+    Pick --> Send["已选区 + 消息预览 + 附言 + 发送"]
+    Actions -->|添加话术| Script["复用聊天页添加话术流程"]
+    Actions -->|存为文档| SaveGuard{"至少一条现有可选消息且未生成?"}
+    SaveGuard -->|否| SaveDisabled["零选或生成中灰态不可触发"]
+    SaveGuard -->|是 含纯文字| SavePreflight["生成中；锁定快照；冻结选择和提交；关闭可用"]
+    SavePreflight --> SavePDF["生成一份微信左右气泡PDF<br/>头像 昵称 原时间 可提取正文；缺媒体占位"]
+    SavePDF --> SaveContext{"租户 窗口 联系人 选择代次和来源仍有效?"}
+    SaveContext -->|是| SaveDone["创建一个PDF下载并退出多选<br/>已开始下载聊天记录 PDF，请在浏览器下载中查看"]
+    SavePDF -->|生成或下载发起失败| SaveRetry["文档生成失败，请重试；保留有效选择"]
+    SaveRetry --> Actions
+    SaveContext -->|撤回 删除 不可见或失权| SaveChanged["取消本次下载<br/>当前聊天内容已变化，请重新选择后导出"]
+    SaveChanged --> Actions
+    SavePreflight -->|关闭 切联系人 切门店 刷新| SaveCancel["废弃旧任务；不下载或修改新选择；通讯录仍只读"]
+
+    Entry --> Bottom{"常规底部操作"}
+    Bottom --> History["分配记录：只读查看 10 列历史（含结束原因）"]
+    Bottom --> Transfer["转交"]
+    Bottom --> Start["发起聊天"]
+
+    style Append fill:#e8f5e9,stroke:#07c160,color:#333
+    style Hint fill:#fff3e0,stroke:#e65100,color:#333
+    style SaveDone fill:#e8f5e9,stroke:#07c160,color:#333
+    style SaveRetry fill:#ffebee,stroke:#c62828,color:#333
+    style Multi fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Forward fill:#e8f5e9,stroke:#07c160,color:#333
+    style History fill:#e8f5e9,stroke:#07c160,color:#333
+</pre>
+</div>
+
+<h2>43. 文件消息安全风险提示流程（2026-07-16）</h2>
+<p class="desc">文件卡片渲染时先判断扩展名：Word、Excel、PPT、PDF 作为常用文档直接展示；其余文件在卡片下方增加红色风险提示，提醒销售谨慎打开，降低医院信息被恶意文件窃取的风险。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Receive[收到或发送文件消息] --> Ext[读取文件名扩展名并转小写]
+    Ext --> Trusted{是否为 Word / Excel / PPT / PDF}
+    Trusted -->|是| Card[展示文件卡片 不显示风险提示]
+    Trusted -->|否| Other[展示普通文件卡片]
+    Other --> Warning[卡片正下方显示红字<br/>文件可能有病毒风险 请谨慎打开]
+    Card --> Open[用户点击文件卡片]
+    Warning --> Open
+    Open --> Action[保持原有打开文件行为]
+
+    style Trusted fill:#fff3e0,stroke:#e65100,color:#333
+    style Card fill:#e8f5e9,stroke:#2e7d32,color:#333
+    style Warning fill:#ffebee,stroke:#fa5151,color:#b71c1c
+</pre>
+</div>
+
+<h2>44. 工作号接待范围与共用医生号交班流程（2026-07-17，DR-078/079）</h2>
+<p class="desc"><strong>091 适用边界：</strong>当前深圳单聊统一转交按 SPEC-SUIYIN-091@1.8.2 执行：仅授予指定租户＋工作号＋客户会话的权限，未获整号接待权限也可被转交。联系人、搜索、消息及录音只增加这个获授权对象，显式渠道/账号等用户筛选仍生效，不扩展整号联系人、统计或 CRM 权限。原工作号权限池与普通分配规则保留。</p>
+<p class="desc">销售保持上班状态时，可按工作号选择当前接待范围。停止某个共用医生号接待时，可仅停止未来新分配，或同时关闭该工作号现有聊天；后续来消息必须重新进入分配链路，交给其他可接待销售。筛选、角标与搜索范围同步变化。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Entry[个人资料气泡·可接待人设号] --> Catalog[加载销售权限工作号池<br/>与左侧渠道同源 186 个]
+    Catalog --> Toggle{切换某工作号开关}
+    Toggle -->|开启| Enable[恢复参与未来新消息分配]
+    Toggle -->|关闭| Confirm{如何处理当前聊天}
+    Confirm -->|仅停止接待| Keep[停止新分配<br/>已有聊天继续由当前销售收尾]
+    Confirm -->|停止并关闭全部| Close[按销售 + 工作号批量结束接待关系]
+    Close --> Animate[目标聊天逐条退出<br/>其余聊天动态补位 + 反馈数量]
+    Close --> Incoming{客户再次发消息}
+    Incoming -->|有其他可接待销售| Reassign[重新分配给其他在岗销售]
+    Incoming -->|暂无可接待销售| Waiting[进入待分配池]
+    Enable --> Scope[刷新渠道 / 人设筛选 / 角标 / 搜索]
+    Keep --> Scope
+    Close --> Scope
+    Scope --> Search[联系人 / 群聊 / 聊天记录<br/>只返回当前接待范围]
+
+    style Confirm fill:#fff3e0,stroke:#e65100,color:#333
+    style Close fill:#ffebee,stroke:#c62828,color:#333
+    style Reassign fill:#e8f5e9,stroke:#07c160,color:#333
+    style Waiting fill:#fff3e0,stroke:#e65100,color:#333
+</pre>
+</div>
+
+<h2>45. 艺星 AI 回复建议与来源流程（2026-09-29，SPEC-PC-074@1.0.0）</h2>
+<p class="desc">覆盖两仓五城艺星主窗与独立窗，按 SPEC-PC-074@1.0.0 增加逐条删除，继续继承 SPEC-YESTAR-PC-047@1.0.0 的入口、权限及其他规则；仅替代禁止删除的部分，不增加、合并或重排段落。2026-07-17 旧来源章节的「DR-074」仅为历史称呼，与知识库 sensitive-file-direct-send 不混同；艺星原大编辑框采纳路径由本节框内编辑替代。非艺星三方向保持有效。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Tenant{当前是否艺星} -->|非艺星| Legacy[原三方向 点文字到大编辑器<br/>逐条直接发送和换一批]
+    Tenant -->|成都 深圳 广州 杭州 嘉兴| Open[在发起窗口打开 AI 回复建议]
+    Open --> Context[绑定租户 窗口 会话 人设 最新消息]
+    Context --> Permission{原入口与发送权限}
+    Permission -->|只读或离线| Block[禁发 推荐不可绕过]
+    Permission -->|可用| Load[加载或恢复同上下文草稿]
+    Load --> State{建议状态}
+    State -->|错误| Retry[错误提示 可重试]
+    Retry --> Load
+    State -->|无需回复 无草稿 转人工| Info[展示实际阶段 思路及原因<br/>不制造可发送草稿]
+    State -->|有草稿| Panel[阶段有值才显示 思路默认展开<br/>一段或多段各自白框]
+    Panel --> Mode{销售操作}
+    Mode -->|编辑| Inline[各段原框内编辑 大编辑器不变]
+    Inline -->|取消| Restore[恢复全部原始条目 原序和原文<br/>包含删除与文字修改 退出编辑]
+    Restore --> Panel
+    Inline -->|发送| Validate[校验剩余条数 空白段 目标和权限]
+    Mode -->|预览发送| Validate
+    Mode -->|预览或编辑态删除| Delete[常显删除键 一点即删 无二次确认<br/>进入编辑态 保留其余内容和原序]
+    Delete --> Count{即时更新剩余条数}
+    Count -->|多条| Multi[共 N 段 连续发出]
+    Count -->|一条| Single[按钮变为发送]
+    Count -->|零条| Empty[已删除全部回复 可点取消恢复<br/>禁用发送 发送入口拒绝零条]
+    Multi --> Inline
+    Single --> Inline
+    Empty -->|取消| Restore
+    Mode -->|同上下文关闭再开| Reopen[保留编辑和删除结果 包含删空]
+    Reopen --> Count
+    Validate -->|无效| Keep[保留草稿并提示 禁发]
+    Validate -->|有效| Send[只按保留条目的原顺序发送<br/>不夹带阶段 思路或推荐]
+    Send --> Busy[发送中禁止删除 编辑 取消和重复发送]
+    Mode -->|另选推荐| Resolve[稳定 ID 解析本店本用户可见话术]
+    Empty -->|仍可另选有效推荐| Resolve
+    Resolve -->|无权限或缺内容| Fail[整条不发 提示到话术库发送]
+    Resolve -->|完整且可发| Script[按原顺序发送完整文字和媒体<br/>复用话术对象 不写 AI 生成来源]
+    Context -->|新消息使旧建议失效| Stale{是否已有编辑或删除}
+    Stale -->|无修改| Regen[重开重新生成]
+    Stale -->|有编辑或删除| Confirm[保留草稿和删除结果并禁发<br/>重新生成前确认放弃修改]
+    Confirm -->|确认| Regen
+    Confirm -->|取消| Keep
+    Context -->|切租户会话 关窗或目标失效| Clear[清理旧上下文 丢弃旧回调]
+    style Panel fill:#e8f5e9,stroke:#07c160,color:#333
+    style Send fill:#e8f5e9,stroke:#07c160,color:#333
+    style Script fill:#e8f5e9,stroke:#07c160,color:#333
+</pre>
+</div>
+<p class="desc">阶段仅按建议原值展示，现有示例为「价格异议」，空值隐藏，完整清单待来源确认；默认展开思路按本次上线截图对齐。推荐继承 SPEC-YESTAR-PC-040@1.1.0 的门店、部门与个人可见范围，医美范围由 SPEC-PC-CHAT-085@1.1.0 覆盖，仍按当前身份可见集合；不按标题猜匹配，缺内容不发标题或占位。长内容在本窗内滚动，报价待核时提示核实，所有发送只作用于发起会话。删除按钮支持键盘，焦点按下一条、上一条、删空后的取消顺序转移；仍保留的空白段继续旧提示禁发，主动删除与清空文字不同。推荐独立发送，不恢复已删条目，后续上下文更新仍按 047 处理。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Source{消息来源} -->|预览直发或取消后发| Direct[每段 mode=direct 显示 AI 直选]
+    Source -->|编辑态发送 包含仅删除| Reference[保留段 mode=reference 显示 AI 参考]
+    Reference --> Edited[edited 按该条稳定原文身份比较<br/>删除后的序号变化不算文字改写]
+    Source -->|推荐话术| Script[复用原话术对象和展示<br/>不写 AI 生成来源或新增统一徽标]
+    Source -->|纯人工| Human[按原影子对比规则处理]
+    Direct --> Unique[每条最多一个 AI 来源标签<br/>有来源时不再显示 AI 对比]
+    Edited --> Unique
+</pre>
+</div>
+<p class="desc">仅静态原型与本地模拟消息，刷新恢复 mock，不承诺真实 AI、投递或五城生产开通。SPEC-SUIYIN-ADMIN-009@1.0.0 仅继承按已有来源标签聚合的统计对象与范围，不定义来源判定；历史版本记录保留当时事实。</p>
+
+<h2>46. 独立聊天子窗口流程（2026-07-18，DR-080）</h2>
+<p class="desc">拖出聊天列表边界或同会话快速双击打开完整子窗口。消息与租户能力同源、弹层和草稿按窗口隔离；固定交互层防止鼠标进入内容展示框后丢失拖动、缩放或松开事件。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Card[聊天列表卡片] --> Gesture{拖出边界或快速双击}
+    Gesture --> Existing{会话已有子窗口?}
+    Existing -->|是| Focus[聚焦既有窗口]
+    Existing -->|否| Create[创建 windowId + chatId]
+    Create --> Shared[共享消息/权限/租户真相源]
+    Shared --> Local[独立草稿/录音/弹层/右栏状态]
+    Local --> Ready[完整收发与消息操作]
+
+    Ready --> Action{本窗口动作}
+    Action -->|媒体/资料库/话术/AI/语音| Target[显式发往当前会话<br/>保留历史且不切主窗口]
+    Action -->|话术/三点/右栏标签| Overlay[当前窗口 overlay host<br/>同窗互斥 跨窗隔离]
+    Action -->|转交| Transfer[关闭子窗口并移除主列表会话]
+
+    Ready --> Down[标题栏/边/角 pointerdown]
+    Down --> Capture[首帧捕获并创建固定透明层]
+    Capture --> Move[禁用 iframe 命中<br/>内容区/窗口外仍跟随]
+    Move --> Up{任意位置松开}
+    Up --> Finish[恢复 iframe/cursor<br/>移除遮罩与监听]
+
+    style Create fill:#e8f5e9,stroke:#07c160,color:#333
+    style Target fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Capture fill:#fff3e0,stroke:#e65100,color:#333
+    style Finish fill:#e8f7ee,stroke:#07c160,color:#07c160
+    style Transfer fill:#ffebee,stroke:#c62828,color:#333
+</pre>
+</div>
+
+<h2>47. 单条消息收发时间悬停展示流程（2026-07-20）</h2>
+<p class="desc">艺星成都、艺星深圳 PC 的聊天页与通讯录只读会话为每条带时间的非系统消息固定预留时间槽。悬停只改变时间文字透明度；接收靠左、发送靠右，消息列表高度始终不变。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Render[渲染非系统消息] --> Reserve[固定预留时间槽<br/>16px 高 + 3px 上间距]
+    Reserve --> Hidden[默认 opacity 0<br/>消息高度已包含时间槽]
+    Hidden --> Hover{鼠标是否悬停消息内容}
+    Hover -->|否 / 移出| Hidden
+    Hover -->|是| Visible[仅切换 opacity 1]
+    Visible --> Direction{msg.from 是否为 me}
+    Direction -->|否| Received[显示接收时间<br/>随内容左对齐]
+    Direction -->|是| Sent[显示发送时间<br/>随内容右对齐]
+    Received --> Stable[不增删节点、不切换 display<br/>消息列表无上下位移]
+    Sent --> Stable
+
+    style Reserve fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Visible fill:#e8f5e9,stroke:#07c160,color:#333
+    style Stable fill:#e8f7ee,stroke:#07c160,color:#07c160
+</pre>
+</div>
+
+<h2>48. 已关闭接待账号提醒与筛选回退流程（2026-07-23，DR-083）</h2>
+<p class="desc"><strong>091 适用边界：</strong>当前深圳单聊统一转交按 SPEC-SUIYIN-091@1.8.2 执行：仅授予指定租户＋工作号＋客户会话的权限，未获整号接待权限也可被转交。联系人、搜索、消息及录音只增加这个获授权对象，显式渠道/账号等用户筛选仍生效，不扩展整号联系人、统计或 CRM 权限。原工作号权限池与普通分配规则保留。</p>
+<p class="desc">艺星所有 PC 租户的聊天页与通讯录页同源。关闭账号仍留在筛选栏，以灰色删除线提醒销售；渠道内全部账号关闭时一级渠道同样置灰。提醒态不改变未读、搜索、统计和分配仅计算可接待账号的口径。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Toggle[销售在头像·可接待人设号<br/>关闭某账号] --> Persist[按租户 + 销售持久化接待状态]
+    Persist --> Keep[账号留在原渠道与原排序<br/>灰色 + 删除线 + 禁止筛选]
+    Keep --> Channel{所属渠道是否仍有<br/>任一可接待账号}
+    Channel -->|是| ActiveChannel[一级渠道保持正常可选<br/>聚合时只计算可接待账号]
+    Channel -->|否| DisabledChannel[一级渠道保留原位置<br/>灰色 + 删除线 + 禁止筛选]
+    Keep --> CurrentPersona{被关闭账号是否为<br/>当前账号筛选}
+    CurrentPersona -->|否| Scope[未读 / @ / 统计 / 搜索 / 分配<br/>继续只计算可接待账号]
+    CurrentPersona -->|是| Channel
+    ActiveChannel --> BackChannel[清除账号筛选<br/>回退到所属渠道]
+    DisabledChannel --> All[回退到全渠道<br/>全渠道始终可用]
+    BackChannel --> Scope
+    All --> Scope
+    Keep --> Click[点击灰色项不切换<br/>提示从接待设置恢复]
+    Reopen[重新开启该账号] --> Restore[账号立即恢复正常样式与可选]
+    Restore --> RestoreChannel[渠道出现任一可接待账号时<br/>一级渠道同步恢复]
+
+    style Keep fill:#f5f5f5,stroke:#999,color:#777
+    style DisabledChannel fill:#f5f5f5,stroke:#999,color:#777
+    style All fill:#e8f5e9,stroke:#07c160,color:#333
+    style Restore fill:#e8f7ee,stroke:#07c160,color:#07c160
+    style Scope fill:#e3f2fd,stroke:#1565c0,color:#333
+</pre>
+</div>
+
+<h2 id="unified-customer-transfer">统一转交与返回流程（SPEC-SUIYIN-091@1.8.2）</h2>
+<!-- 091 完整推送收敛标记 -->
+<p class="desc"><strong>SPEC-SUIYIN-091@1.8.2 / DR-102（2026-11-27 完整推送收敛）</strong>：当前深圳单聊以本节为现行合同，替代原两模式、按整号权限/状态/容量拦截以及转交不留返回关系的规则。<a href="../docs/sdd/SPEC-SUIYIN-091/1.8.2/spec.md">查看版本化 SPEC</a>。历史普通转交不倒推关系；范围外原行为保持。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    A[原转交入口：当前深圳单聊] --> B[转交 / 临时转出 / 我代接的]
+    B --> C[原销售名单及搜索<br/>新发起默认 1 小时，永不位于末尾]
+    C --> D{同租户有效在职且操作者有权}
+    D -->|否| E[保留列表与原因，不提交]
+    D -->|是| F{目标离开或下班离线}
+    F -->|是| G[独立确认状态、客户和返回安排]
+    G -->|取消| C
+    G -->|确认| H[原子重验当前关系、状态与权限]
+    F -->|否| H
+    H -->|状态变化或失败| G2[刷新提示并保留原状态，可重试]
+    G2 --> C
+    H -->|成功| I[关闭确认与转交窗口，退出当前转出会话<br/>交出人列表移除，接收人主列表普通展示]
+    I --> J[通讯录原页面更新实际接待<br/>原归属和开发人不变]
+    J --> K{有效链的后续动作}
+    K -->|当前接待人再次转交| L[新历史段，最初返回人 A 不变<br/>未编辑继承绝对期限，可重设]
+    L --> C
+    K -->|A或M拿回 / 到期 / 明确结束| M[返回最初 A，撤销当前代接回复权]
+    K -->|禁用、客户失效、正式改派| N[安全结束并重新判权<br/>旧拿回不得覆盖新归属]
+    M --> O[有效管理列表移除，历史按权限保留]
+    N --> O
+    style I fill:#e8f5e9,stroke:#07c160,color:#333
+    style E fill:#fff3e0,stroke:#e65100,color:#333
+</pre>
+</div>
+<p class="desc">管理列表只统计当前有效关系；转出支持全部/永不自动返回、行内拿回和改期，代接支持查看与结束。连续交接保留最初 A，返回 A 直接结束链。每次提交、发送和到期均重验；已绑定录音仅按本次未完成记录限定补传，安全结束重新审核。所有节点当前只由本地静态状态模拟。</p>
+
+<h2>49. 下班前全量处理当前接待流程（2026-07-27，DR-084 / DR-085）</h2>
+<p class="desc"><strong>091 适用边界：</strong>当前深圳单聊的有效转交关系以 SPEC-SUIYIN-091@1.8.2 为准：未回复、跨日、短暂离线、普通工作号接待开关不能静默解除关系或转给第三人；到约定时间、拿回或明确结束时返回最初销售 A。普通关闭/结束全部接待必须明确结束该关系，安全失效或正式改派优先撤权。本节普通分配与批量交班机制不作为统一转交的候选状态/容量限制，也不因本次改造扩展到群聊或其他租户。</p>
+<p class="desc">艺星销售选择下班时，系统从当前门店、当前销售的真实数据中生成全部接待中聊天队列。搜索、渠道/人设筛选、折叠及未渲染聊天均不能漏掉；销售既可逐条关闭、转交或保留，也可二次确认后一键关闭此刻仍归本人的全部接待，处理完成后才正式下班。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Offline[销售选择下班] --> Build[读取全部有效接待中聊天<br/>单聊 + 群聊，不受当前筛选影响]
+    Build --> Empty{队列是否为空}
+    Empty -->|是| Done[直接切换下班]
+    Empty -->|否| Step[展示当前序号 / 动态总数<br/>真实客户、头像、人设与剩余数]
+    Step --> Choice{逐条处理或批量关闭}
+    Choice -->|关闭接待| Close[结束分配记录并归档<br/>减少本人计数 + 移出列表]
+    Choice -->|转交| Available[只保留非本人、未下班<br/>且对应容量未满的销售]
+    Available --> Transfer[更新接待归属与分配记录<br/>双方单聊/群聊计数同步]
+    Choice -->|保留接待| Keep[维持原接待归属与聊天数据]
+    Choice -->|一键关闭所有接待| BulkConfirm[二次确认实时总数<br/>单聊数 + 群聊数]
+    BulkConfirm -->|返回逐条处理| Step
+    BulkConfirm -->|确认| BulkClose[关闭当前仍归本人的全部接待<br/>含此前保留，排除已关闭 / 已转交]
+    BulkClose --> Done
+    Close --> Next{是否还有未处理聊天}
+    Transfer --> Next
+    Keep --> Next
+    Next -->|有| Step
+    Next -->|无| Summary[汇总关闭 / 转交 / 保留]
+    Summary --> Done
+    Step -->|取消下班| Cancel[保持当前在岗状态<br/>已关闭或转交动作不回滚]
+
+    style Build fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Close fill:#ffebee,stroke:#c62828,color:#333
+    style BulkClose fill:#ffebee,stroke:#c62828,color:#333
+    style Transfer fill:#fff3e0,stroke:#e65100,color:#333
+    style Keep fill:#f5f5f5,stroke:#999,color:#333
+    style Done fill:#e8f7ee,stroke:#07c160,color:#07c160
+</pre>
+</div>
+
+<h2>50. 停止接待人设号前处理当前聊天（2026-07-27，DR-086）</h2>
+<p class="desc"><strong>091 适用边界：</strong>当前深圳单聊的有效转交关系以 SPEC-SUIYIN-091@1.8.2 为准：未回复、跨日、短暂离线、普通工作号接待开关不能静默解除关系或转给第三人；到约定时间、拿回或明确结束时返回最初销售 A。普通关闭/结束全部接待必须明确结束该关系，安全失效或正式改派优先撤权。本节普通分配与批量交班机制不作为统一转交的候选状态/容量限制，也不因本次改造扩展到群聊或其他租户。</p>
+<p class="desc">艺星销售关闭某个医生工作号时，复用完整交班组件，仅处理目标人设号实时聊天；完成后销售保持在岗。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+    Toggle[销售关闭医生工作号接待开关] --> Build[筛出当前销售名下<br/>属于目标人设号的单聊 + 群聊]
+    Build --> Empty{实时队列是否为空}
+    Empty -->|是| Disable[直接停止目标人设号接待<br/>销售保持在岗]
+    Empty -->|否| Step[复用交班弹窗<br/>动态 i/N、单聊、群聊、剩余数]
+    Step --> Choice{关闭 / 转交 / 保留 / 一键关闭}
+    Choice -->|关闭| Close[即时结束归属并写专属原因]
+    Choice -->|转交| Transfer[校验接收销售状态与容量<br/>更新归属、记录和双方计数]
+    Choice -->|保留| Keep[继续由本人收尾]
+    Choice -->|一键关闭| Bulk[确认实时候选<br/>包含保留，排除已关闭 / 已转交]
+    Close --> Next{是否全部处理}
+    Transfer --> Next
+    Keep --> Next
+    Bulk --> Disable
+    Next -->|否| Step
+    Next -->|是| Disable
+    Step -->|取消停止接待| Cancel[目标号保持可接待<br/>已关闭 / 已转交不回滚]
+
+    style Toggle fill:#07c160,stroke:#079552,color:#fff
+    style Build fill:#e3f2fd,stroke:#1565c0,color:#333
+    style Close fill:#ffebee,stroke:#c62828,color:#333
+    style Transfer fill:#fff3e0,stroke:#e65100,color:#333
+    style Keep fill:#f5f5f5,stroke:#999,color:#333
+    style Bulk fill:#ffebee,stroke:#c62828,color:#333
+    style Disable fill:#e8f7ee,stroke:#07c160,color:#07c160
+    style Cancel fill:#fff7e8,stroke:#e89117,color:#333
+</pre>
+</div>
+
+<h2 id="yestar-crm-record-tags-flow">51. 非成都艺星 CRM 三记录与成都例外流程（SPEC-YESTAR-PC-049@1.1.1）</h2>
+<p class="desc">当前合同：<a href="../docs/sdd/SPEC-YESTAR-PC-049/1.1.1/spec.md">SPEC-YESTAR-PC-049@1.1.1</a>。原 DR-082 非成都右栏销售手选三态路径被本图替代；成都 PDM 与旧列表/漏斗继续原逻辑，三记录不推导成交。以下后台导入为数据来源，PC 原型只展示虚构结果。</p>
+<div class="chart-box"><pre class="mermaid">
+flowchart TD
+  A["打开聊天或通讯录客户资料"] --> B{"真实租户与客户可见范围"}
+  B -->|"非艺星或不适用对象"| C["保持原资料，不新增记录"]
+  B -->|"成都"| D["原 PDM 到店状态只读；加载/错误/重试按旧合同"]
+  B -->|"非成都艺星"| E["读取后台导入结果；以既有文本卡号匹配"]
+  E --> F{"当前租户内绑定唯一且记录可读？"}
+  F -->|"缺卡号/重号/未匹配"| G["明确匹配原因，不猜测绑定"]
+  F -->|"未导入/读取失败"| H["未知不为零；失败可重试本地样例"]
+  F -->|"是"| I["去重独立记录并核对完整范围/可信累计"]
+  I --> J["到店：YY.MM.DD（累计序号）；未知次数待核对"]
+  I --> K["购买：￥总金额（独立收款次数）；多项目同笔不重复"]
+  I --> L["核销：YY.MM.DD（独立核销次数）；外层无金额"]
+  I --> M["部分历史不冒充总额；确知无记录与缺数据分开"]
+  D --> N["旧列表与漏斗继续三态同源和原筛选逻辑"]
+  E -.-> O["三记录独立于旧三态；不自动推导成交"]
+  style A fill:#07c160,color:#fff
+  style G fill:#fff7e8,color:#ad6800
+  style H fill:#ffebee,color:#c62828
+</pre></div>
+<div class="chart-box"><pre class="mermaid">
+flowchart TD
+  A["点击或 Enter/Space 打开任一记录"] --> B["关闭其他气泡，绑定真实租户/客户/卡号"]
+  B --> C{"记录类型"}
+  C -->|"到店"| D["逐次日期，新到旧；同日多次分别保留"]
+  C -->|"购买"| E["按独立收款分组：日期、项目、金额"]
+  C -->|"核销"| F["日期、项目、金额；完整合计或已导入小计与次数"]
+  D --> G["只读气泡；来源与覆盖期明确；长列表滚动"]
+  E --> G
+  F --> G
+  G -->|"再次点/外部/Esc"| H["关闭并恢复适当焦点；记录不变"]
+  G -->|"切租户/客户/改卡号/离开资料"| I["清除旧气泡与旧摘要，丢弃旧上下文回调"]
+  I --> J["重新匹配当前上下文，不跨门店兜底"]
+  G -.-> K["无手工标签/明细录入、上传或真实核销入口"]
+</pre></div>
+<p class="desc">覆盖 R001–R012；验收：AC-R001-01、AC-R002-01、AC-R003-01、AC-R003-02、AC-R004-01、AC-R004-02、AC-R005-01、AC-R006-01、AC-R006-02、AC-R009-01、AC-R007-01、AC-R008-01、AC-R010-01、AC-R011-01、AC-R012-01。成都只读、后台结果只读、购买独立收款计次、核销外层日期+次数、卡号失效、部分历史和气泡关闭必须分别核对。</p>
+
+<h2 id="own-moments-account-filter-flow">52. 自己的朋友圈按发布账号筛选流程（SPEC-YESTAR-PC-021@1.0.0）</h2>
+<p class="desc">仅自己的朋友圈进入该流程；好友朋友圈和详情态不展示筛选入口。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+  A["打开自己的朋友圈"] --> B["默认全部账号，显示完整时间轴"]
+  B --> C["点击左侧边界按钮"]
+  C --> D["向左展开渠道列"]
+  D --> E{"选择范围"}
+  E -->|"全部账号"| B
+  E -->|"渠道"| F["展示该渠道人设号，并按渠道账号集合过滤"]
+  F --> G{"是否指定人设号"}
+  G -->|"否"| H["同帖去重，按渠道命中账号汇总状态"]
+  G -->|"是"| I["只保留该账号参与发布的帖子"]
+  I --> J["状态和失败详情只计算该账号"]
+  J --> K{"是否有匹配内容"}
+  K -->|"有"| L["保持原时间顺序展示"]
+  K -->|"无"| M["显示该账号暂无朋友圈内容"]
+  D --> N["停用历史账号保留可选并标记已停用"]
+  B --> O{"关闭重开或切租户"}
+  O --> P["清除筛选，回到全部账号"]
+  style A fill:#e8613a,stroke:#c44724,color:#fff
+  style I fill:#fdf2ef,stroke:#e8613a,color:#333
+  style M fill:#f5f5f5,stroke:#bbb,color:#666
+  style P fill:#e8f7ee,stroke:#07c160,color:#07c160
+</pre>
+</div>
+
+<h2 id="friend-actions-flow">53. 好友资料推荐名片与朋友权限流程（SPEC-PC-CHAT-023@1.0.2）</h2>
+<p class="desc">聊天与通讯录从艺星好友资料锁定同一医生工作号与好友关系；推荐名片和朋友权限共享上下文，但分别进入消息与权限执行链路。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+  A["从聊天或通讯录打开自然人好友右侧资料"] --> B{"导航来源"}
+  B -->|"聊天"| C["显示头像下图标行同一三个点"]
+  B -->|"通讯录"| C
+  C --> C1["锁定门店、窗口、医生工作号、好友"]
+  C1 --> D{"选择动作"}
+  D -->|"推荐给朋友"| E["锁定当前资料好友为名片内容"]
+  E --> F["搜索本门店、本工作号的好友聊天"]
+  F --> G{"目标是否可发送"}
+  G -->|"否"| H["显示锁定原因，不可选择"]
+  G -->|"是"| I["单选目标并重验上下文"]
+  I --> J{"发送结果"}
+  J -->|"失败"| K["不新增消息，保留选择可重试"]
+  J -->|"成功"| L["目标聊天新增最小个人名片"]
+  D -->|"设置朋友权限"| M["按最后有效值打开弹窗"]
+  M --> N["编辑完整权限 / 仅聊天与两个方向开关"]
+  N --> O["提交快照、版本、幂等键"]
+  O --> P{"服务端状态"}
+  P -->|"applied"| Q["显示已生效并刷新同一权限版本"]
+  P -->|"pending"| R["显示正在同步，保留旧有效值"]
+  P -->|"failed / offline"| S["保留草稿，可重试或取消"]
+  P -->|"conflict"| T["读取最新版本并重新确认"]
+  Q --> U["信息流、个人朋友圈、发布范围共同执行"]
+  V["静态原型"] --> W["页面会话模拟，明确未修改真实微信权限"]
+  style A fill:#e8613a,stroke:#c44724,color:#fff
+  style Q fill:#e8f7ee,stroke:#07c160,color:#333
+  style R fill:#fff7e8,stroke:#e89117,color:#333
+  style S fill:#ffebee,stroke:#c62828,color:#333
+</pre>
+</div>
+
+<h2 id="yestar-wechat-nickname-grid-flow">54. 好友信息栏微信昵称与固定字段流程（SPEC-YESTAR-PC-024@1.0.0）</h2>
+<p class="desc">艺星自然人好友在聊天与通讯录共用固定前四行；成都保留原第五行，非成都末两行由SPEC049覆盖。昵称仍只取当前作用域原始值，截断仅影响显示，复制使用完整值。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+  A["打开聊天或通讯录的自然人好友资料"] --> B{"是否为艺星租户与自然人好友"}
+  B -->|"否"| C["保持原信息栏，不新增微信昵称"]
+  B -->|"是"| D["保留上方六项既有字段"]
+  D --> E["渲染前四行固定矩阵，末行按真实门店覆盖"]
+  E --> F["左：建档时间 / 微信 / 年龄 / 第一需求"]
+  E --> G["右：电话 / 微信昵称 / 地区 / 第二需求"]
+  G --> H{"当前企业 + 工作号 + 好友的原始 nickname 是否有效"}
+  H -->|"缺失、空或全空白"| I["显示 --，不显示复制按钮"]
+  H -->|"有效"| J["单行展示，超长用省略号"]
+  J --> K["点击复制按钮"]
+  K --> L{"完整原始昵称是否写入剪贴板"}
+  L -->|"成功"| M["提示：微信昵称已复制"]
+  L -->|"失败"| N["提示：复制失败，请重试；页面保持"]
+  F --> O{"真实门店是否成都"}
+  O -->|"是"| P["第五行到店状态/空；沿用SPEC003只读"]
+  O -->|"否"| Q["第五行到店/购买、第六行核销/空；窄栏纵向三项"]
+  Q --> R["SPEC049后台只读结果：到店日期次数、购买金额次数、核销日期次数"]
+  style A fill:#e8613a,stroke:#c44724,color:#fff
+  style M fill:#e8f7ee,stroke:#07c160,color:#333
+  style N fill:#ffebee,stroke:#c62828,color:#333
+</pre>
+</div>
+
+<h2 id="yestar-medical-tools-flow">55. 医美专用辅助划线工具流程（SPEC-YESTAR-PC-030@1.1.0）</h2>
+<p class="desc">图片编辑与截图编辑共用同一套医美用途分类和对象规则；界面只显示分类名称与纯缩略图，独立艺星与多租户艺星镜像保持一致。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+  A["打开图片编辑或完成截图框选"] --> B["点击医美工具，打开分类名称 + 纯缩略图目录"]
+  B --> C{"素材状态"}
+  C -->|"loading / empty"| D["显示反馈，可关闭或切换分类"]
+  C -->|"单项失败"| E["点击重试；不插入、不写历史"]
+  C -->|"可用"| F["选择原始透明 PNG"]
+  F --> G["居中约 35% 插入并选中；后插入置顶"]
+  G --> H{"对象动作"}
+  H -->|"拖动"| I["允许部分越界但不可完全丢失"]
+  H -->|"四角缩放"| J["对角锚点等比缩放 10%–500%"]
+  H -->|"旋转"| K["自由旋转；Shift 按 15° 吸附"]
+  H -->|"删除"| L["只删当前对象，可撤销"]
+  I --> M["松开形成一个历史步骤"]
+  J --> M
+  K --> M
+  L --> M
+  M --> N{"继续、撤销或结束"}
+  N -->|"继续添加"| B
+  N -->|"撤销"| O["与基础标注按实际顺序逐步恢复"]
+  N -->|"完成 / 保存"| P["输出干净 PNG，不含选中框、柄、弹层和缩略图底"]
+  N -->|"取消 / 关闭 / 切门店或会话"| Q["清空未完成状态，不跨上下文串用"]
+  style A fill:#e8613a,stroke:#c44724,color:#fff
+  style P fill:#e8f7ee,stroke:#07c160,color:#333
+  style E fill:#ffebee,stroke:#c62828,color:#333
+</pre>
+</div>
+
+<h2 id="outgoing-voice-transform-flow">56. 我方变声语音资格与双音轨流程（SPEC-CHAT-VOICE-033@1.2.0）</h2>
+<p class="desc">所有艺星门店共用同一严格门槛：稳定租户已开启、当前稳定账号已配置、消息明确进入流程三项同时成立。资格在创建时冻结；主窗、独立窗和晚到回调都按六段完整键隔离。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+  A["录音发送动作被客户端接收"] --> B["读取稳定租户 ID 与租户级开关"]
+  B --> C["读取当前稳定账号 ID 与账号配置"]
+  C --> D{"租户开启 AND 账号配置 AND 明确进入流程"}
+  D -->|"任一 false / missing"| E["只创建单原声消息；第二槽位零 DOM、零占位"]
+  D -->|"全部为 true"| F["创建时冻结资格事实与租户 / 账号 / 会话 / 消息 / 任务 / 窗口 ID"]
+  F --> G["立即显示上方原声；下方显示变声生成中…"]
+  G --> H{"本地 mock 任务按完整键返回"}
+  H -->|"键不匹配 / 消息撤回或删除"| I["丢弃晚到结果；不跳转、不播放"]
+  H -->|"失败"| J["只显示变声生成失败 + 重试"]
+  J -->|"点击重试"| K["生成新任务 ID；同一槽位回到生成中"]
+  K --> H
+  H -->|"成功"| L["下方原位变为可播放的变声后语音条"]
+  L --> M["上原声 / 下变声后；无版本标签；共用一份翻译文字"]
+  M --> N["点击任一音轨先停止当前窗口其他语音"]
+  E --> O["沿用旧单音轨、既有菜单与翻译文字"]
+  style A fill:#e8613a,stroke:#c44724,color:#fff
+  style L fill:#e8f7ee,stroke:#07c160,color:#333
+  style J fill:#ffebee,stroke:#c62828,color:#333
+  style E fill:#f5f5f5,stroke:#999,color:#333
+</pre>
+</div>
+
+<h2 id="chat-history-locate-original-flow">57. 聊天记录结果右键定位原文流程（SPEC-PC-CHAT-036@1.0.0）</h2>
+<p class="desc">默认消息、文件、图片与视频、链接、小程序、视频号共用同一右键定位状态机；搜索、日期和群成员筛选复用结果视图。目标按稳定会话 + 消息身份绑定，不按内容模糊匹配。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+  A["打开当前会话的聊天记录弹窗"] --> B{"浏览或筛选哪类结果"}
+  B --> C1["默认消息"]
+  B --> C2["文件"]
+  B --> C3["图片与视频"]
+  B --> C4["链接 / 小程序 / 视频号"]
+  C1 --> D["在可定位结果上右键"]
+  C2 --> D
+  C3 --> D
+  C4 --> D
+  D --> E["阻止浏览器菜单与左键打开；绑定 chatId + msgIndex"]
+  E --> F["显示单例：定位到原文位置；窗口边缘自动夹取"]
+  F --> G{"用户动作"}
+  G -->|"点击外部 / Esc / 关记录窗 / 切会话"| H["关闭菜单并清空旧目标；不滚动"]
+  G -->|"右键另一结果"| E
+  G -->|"点击或 Enter / Space"| I{"原会话与稳定消息目标仍有效"}
+  I -->|"否"| J["菜单关闭；记录窗保持；提示暂时无法定位原文，请重试"]
+  I -->|"是"| K["关闭菜单与记录窗；保持当前会话"]
+  K --> L["精确原消息平滑滚动到可视区中部"]
+  L --> M["仅目标行品牌浅绿高亮 1.5 秒后恢复"]
+  style A fill:#e8613a,stroke:#c44724,color:#fff
+  style M fill:#e8f7ee,stroke:#07c160,color:#333
+  style J fill:#ffebee,stroke:#c62828,color:#333
+  style H fill:#f5f5f5,stroke:#999,color:#333
+</pre>
+</div>
+
+<h2 id="image-crop-confirmation-flow">58. 图片编辑裁剪待确认流程（SPEC-PC-CHAT-039@1.0.0）</h2>
+<p class="desc">碎银多租户 PC 与独立艺星 PC 共用同一裁剪状态机：点击即整体灰化，松手只进入待确认；红叉与所有退出动作只取消，绿勾是唯一提交入口。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+  A["在图片编辑器点击裁剪"] --> B["保存裁剪前检查点；整张图片立即灰化"]
+  B --> C{"用户动作"}
+  C -->|"拖拽框选并松手"| D["形成候选区；不修改图片"]
+  C -->|"再次点裁剪 / 切工具 / Esc"| K["取消裁剪；恢复检查点；不提交"]
+  D --> E["候选区内清晰、外部灰化；显示红叉与绿勾"]
+  E --> F{"待确认操作"}
+  F -->|"拖动候选区"| G["整体移动；继续待确认"]
+  F -->|"拖动八向控制点"| H["从上 / 下 / 左 / 右 / 四角调整；继续待确认"]
+  G --> E
+  H --> E
+  F -->|"红叉 / Esc / 再点裁剪 / 切工具"| K
+  F -->|"完成 / 保存等输出动作"| I["提示：请先确认或取消裁剪；保持待确认"]
+  I --> E
+  F -->|"绿勾"| J["唯一提交：按候选区裁剪并形成一个可撤销步骤"]
+  style A fill:#e8613a,stroke:#c44724,color:#fff
+  style J fill:#e8f7ee,stroke:#07c160,color:#333
+  style K fill:#ffebee,stroke:#c62828,color:#333
+  style I fill:#fff7e8,stroke:#e89117,color:#333
+</pre>
+</div>
+
+<h2 id="yestar-script-group-department-actions-flow">59. 艺星话术三级分类部门复制与管理流程（SPEC-YESTAR-PC-040@1.1.0）</h2>
+<p class="desc">五个独立艺星 store 共用同一公共三级分类管理合同：五城含成都均有部门与复制；编辑、删除仍按原艺星管理员权限。所有写操作同时校验管理员、公共 Tab、当前 store 和冻结来源；复制按多部门原子提交，重命名与删除只同步精确来源关系。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+  S59A["打开话术面板并进入公共 Tab"] --> S59B{"当前门店"}
+  S59B -->|"非医美或未知"| S59C["不开放部门话术"]
+  S59B -->|"明确医美五城含成都"| S59D["显示部门 Tab；三级分类显示复制 / 编辑 / 删除"]
+  S59C --> S59E{"管理员且仍在公共 Tab？"}
+  S59D --> S59E
+  S59E -->|"否"| S59F["隐藏动作；绕过 UI 调用也零写入"]
+  S59E -->|"是"| S59G{"选择动作"}
+
+  S59G -->|"复制"| S59MG{"可信行业仍为医美"}
+  S59MG -->|"否或未知"| S59MF["拒绝部门复制；零写入"]
+  S59MG -->|"是"| S59H{"组内话术数"}
+  S59H -->|"0"| S59I["复制原生 disabled；不打开弹窗、不建空结构"]
+  S59H -->|"> 0"| S59J["冻结 store / 二级分类 / 三级分类 / sourceCount / 有序 sourceIds"]
+  S59J --> S59K["打开 420px「复制到部门」：标题、来源卡、底部固定；九部门单列且仅列表 270px 内滚动"]
+  S59K --> S59L{"选择部门"}
+  S59L -->|"0 项"| S59M["复制按钮 disabled"]
+  S59L -->|"多项"| S59N["保持弹窗；复制按钮 enabled"]
+  S59N --> S59O{"确认前上下文、来源 ID 与全部目标预检"}
+  S59O -->|"来源变化"| S59P["保留选择；提示分类已发生变化，请重新操作；零写入"]
+  S59O -->|"任一目标失败"| S59Q["全部目标回滚；保留选择；提示复制失败，请重试"]
+  S59O -->|"全部通过"| S59R["在内存副本创建缺失层级或并入；同 sourceId upsert；原顺序追加"]
+  S59R --> S59S["一次替换当前 store 状态；提示已复制到 N 个部门"]
+
+  S59G -->|"编辑"| S59T["打开 280px「重命名分组」；预填并全选"]
+  S59T --> S59U{"空白 / 未变化 / 公共同级重名 / 派生部门独立同名？"}
+  S59U -->|"是"| S59V["实时错误并禁用确定；部门冲突列出部门；零写入"]
+  S59U -->|"否"| S59W["原子同步公共组、源话术归属、展开 key、派生副本组名与来源组字段"]
+
+  S59G -->|"删除"| S59X["打开 388px alertdialog：删除分类；取消 / 红色删除"]
+  S59X --> S59Y{"用户动作"}
+  S59Y -->|"取消 / 遮罩 / Esc"| S59Z["关闭并回焦；零写入"]
+  S59Y -->|"确认一次"| S59AA["删除公共组、源话术、展开状态和 sourceId 精确派生副本"]
+  S59AA --> S59AB["保留独立同名部门内容；重算列表"]
+
+  S59K --> S59AC{"切门店 / 切 Tab / 关闭话术面板"}
+  S59T --> S59AC
+  S59X --> S59AC
+  S59AC -->|"发生"| S59AD["关闭顶层弹窗；无副作用；遮罩不误关话术面板"]
+
+  style S59A fill:#e8613a,stroke:#c44724,color:#fff
+  style S59S fill:#e8f7ee,stroke:#07c160,color:#333
+  style S59W fill:#e8f7ee,stroke:#07c160,color:#333
+  style S59AB fill:#e8f7ee,stroke:#07c160,color:#333
+  style S59Q fill:#ffebee,stroke:#c62828,color:#333
+  style S59V fill:#fff7e8,stroke:#e89117,color:#333
+  style S59X fill:#fff1f0,stroke:#fa5151,color:#333
+</pre>
+</div>
+
+<h2 id="custom-sticker-context-menu-flow">60. 自定义表情右键移动与删除（SPEC-PC-CHAT-041@1.0.0）</h2>
+<p class="desc">艺星 PC 与碎银多租户 PC 使用同一稳定目标合同：右键先打开单实例菜单，再选择移到最前或删除；任何退出、失效或门店 / 会话变化都不得误发、错排或误删。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+  A["打开表情面板 → 自定表情"] --> B["右键目标：阻止浏览器菜单与发送；绑定稳定 ID"]
+  B --> C{"目标是否第一项"}
+  C -->|"是"| D["移到最前可见但 disabled；删除可用"]
+  C -->|"否"| E["移到最前与删除均可用"]
+  D --> F{"用户动作"}
+  E --> F
+  F -->|"移到最前"| G{"稳定目标仍存在"}
+  G -->|"是"| H["目标移到索引 0；其他项相对顺序不变；滚顶并提示"]
+  G -->|"否"| X["集合零变化；提示该表情已不存在"]
+  F -->|"删除"| I{"稳定目标仍存在"}
+  I -->|"是"| J["不再二次确认；只删目标；最后一项回既有空态"]
+  I -->|"否"| X
+  F -->|"Esc / 面板内点菜单外 / 滚动 / 切 Tab / resize / blur"| K["只关闭菜单；保留面板；零数据变化"]
+  F -->|"点击表情面板外 / 主动关面板"| N["同时关闭菜单与表情面板；零数据变化"]
+  F -->|"左键其他表情"| L["仅收起菜单并吞掉本次 click；后续普通左键仍发送"]
+  H --> M["保留表情面板与自定 Tab"]
+  J --> M
+  X --> M
+  K --> M
+  L --> M
+  style A fill:#e8613a,stroke:#c44724,color:#fff
+  style H fill:#e8f7ee,stroke:#07c160,color:#333
+  style M fill:#e8f7ee,stroke:#07c160,color:#333
+  style J fill:#fff1f0,stroke:#fa5151,color:#333
+  style X fill:#fff7e8,stroke:#e89117,color:#333
+</pre>
+</div>
+
+<h2 id="yestar-good-news-poster-flow">61. 艺星外联群报喜海报生成与发送流程（SPEC-YESTAR-PC-043@1.1.0）</h2>
+<p class="desc">成都、深圳、广州、杭州、嘉兴当前门店的群聊在右上角分类为「外联」时进入。医生、项目、平台都是按可见名称检索、按显式拼音键排序的受控候选；成交时间由日历确认。发送只把 750×1645 JPEG 插入当前静态 mock 群，不下载、不接真实消息接口。</p>
+<div class="chart-box">
+<pre class="mermaid">
+flowchart TD
+  A["打开当前聊天"] --> B{"艺星门店 AND 群聊 AND 外联分类"}
+  B -->|否| C["隐藏报喜入口；零状态变化"]
+  B -->|是| D["在分配记录右侧显示报喜按钮"]
+  D --> E["打开弹窗；载入广州 mock 与当前安全演示值"]
+  E --> F["医生 / 项目 / 平台输入关键词过滤；按拼音候选"]
+  F --> G{"选择真实目录项"}
+  G -->|无匹配 / 未选择| H["显示空态或恢复上次已选值；不改海报"]
+  G -->|选择| I["提交稳定 ID 并重绘"]
+  E --> J["点击成交时间；月历选日后重绘"]
+  E --> K["金额 / 电话失焦或 Enter 后校验并重绘"]
+  I --> L["本地 Canvas 生成 750×1645 JPEG"]
+  J --> L
+  K --> L
+  L --> M["点击发送海报；冻结 JPEG 与当前 scope / chat"]
+  M --> N{"发送前上下文仍有效"}
+  N -->|否| O["取消；不串入旧群；保留可恢复状态"]
+  N -->|是| P{"插入并刷新成功"}
+  P -->|是| Q["当前 mock 群新增 1 条本人图片消息；关闭弹窗"]
+  P -->|否| R["回滚消息与摘要；保留 JPEG 并允许重试"]
+  style D fill:#e8f7ee,stroke:#07c160,color:#333
+  style Q fill:#e8f7ee,stroke:#07c160,color:#333
+  style H,O,R fill:#fff7e8,stroke:#e89117,color:#333
+</pre>
+</div>
+
+
+<section id="yestar-case-miniapp-flow">
+<h2>艺星医生与案例小程序选择、发送及两级记录（SPEC-YESTAR-PC-044@1.2.0）</h2>
+<p class="desc">适用两套 PC 的五个艺星门店。当前「案」字入口覆盖旧艺星隐藏小程序的排除规则；非艺星继续原商品流程。聊天发送和记录基础合同：<a href="../docs/sdd/SPEC-YESTAR-PC-044/1.2.0/spec.md">SPEC-YESTAR-PC-044@1.2.0</a>。通讯录当前增量合同：<a href="../docs/sdd/SPEC-YESTAR-PC-044-CONTACTS/1.0.0/spec.md">SPEC-YESTAR-PC-044-CONTACTS@1.0.0</a>，R001–R005 / AC-R001-01 至 AC-R005-01。父版通讯录入口排除为历史范围，客户记录查看由补充合同覆盖；通讯录不新增发送。</p>
+<h3>一、四页签目录与发送（R001–R006、R010–R012、R014）</h3>
+<div class="chart-box"><pre class="mermaid">
+flowchart TD
+  A["当前艺星可发送单聊或群聊"] --> B["点击案字入口；锁定真实门店 / 账号 / 会话 / 所属窗口"]
+  B --> C["默认 Yestar 1 / 医生 / 拼音首科室"]
+  C --> D{"医生 / 案例 / 首页入口 / 优惠券"}
+  D -->|医生| E["左科室拼音排序；右侧对应头像 / 姓名 / 发送"]
+  D -->|案例| F["左医生拼音排序；默认高士乾；右侧九类一级条"]
+  F --> G["点击分类原地展开或收起；首类默认展开；案例二级条可发送"]
+  D -->|首页或优惠券| H["首页或案例咨询体验券；内容沿用当前目录"]
+  E --> S["搜索医生名；当前程序范围"]
+  G --> T["只搜当前医生的案例名 / 分类名；跨分类不跨医生"]
+  H --> U["优惠券按名称搜索；无结果显示对应空态"]
+  C --> V["切 Yestar 1 / Yestar 2：内容相同、来源不同；保留页签、清搜索、重置目录"]
+  V --> D
+  S --> K["点击对象发送；冻结程序 / 医生 / 案例身份；短暂防重复锁"]
+  T --> K
+  U --> K
+  E --> K
+  G --> K
+  H --> K
+  K --> L{"原上下文仍有效且本地插入成功"}
+  L -->|成功| M["仅所属会话新增一条图1小程序卡片；关闭选择器并定位消息"]
+  L -->|失败| N["不新增消息；保留选择；发送失败请重试"]
+  N --> K
+  K -->|上下文变化| X["取消旧任务、关闭旧选择器；不得串会话"]
+  D -->|关闭或 Esc| Y["退出并恢复焦点；零发送"]
+  M --> Z["四类记录 Mock 和数字保持；不是客户互动或成交证据"]
+</pre></div>
+<h3>二、聊天与通讯录两级记录、逐次浏览百分比和恢复（父 R007–R013；通讯录补充 R001–R005）</h3>
+<div class="chart-box"><pre class="mermaid">
+flowchart TD
+  A["艺星单客户聊天或通讯录当前自然人右栏"] --> B["预约管理 → 案例介绍相关记录 22 → 录音记录；默认收起"]
+  B --> C["父行只展开 / 收起；销售介绍6 / 客户浏览8 / 客户分享3 / 客户收藏5"]
+  C --> D{"点击二级入口；零数也可点"}
+  D --> E["复用向左侧滑面板；已开则替换标题与内容，不叠套"]
+  E --> F{"记录类型"}
+  F -->|销售介绍| G["程序来源、案例图名、时间、发送次数与历史；3种推荐状态；备注双击或键盘编辑"]
+  G --> H["Enter / 失焦保存；Esc取消；只写原门店账号客户备注"]
+  F -->|客户浏览| I["每一次历史时间后显示该次 exitPercent"]
+  I --> J{"有限数值且位于0至100"}
+  J -->|是| K["0%打开即退出 / 100%读完 / 中间值为本次退出位置"]
+  J -->|否| L["显示 —；不能伪装为0%"]
+  F -->|客户分享| M["展示分享渠道"]
+  F -->|客户收藏| N["展示收藏记录"]
+  E -->|关闭或返回| O["关闭详情；保留父分组展开"]
+  E -->|换会话、联系人、工作号或真实门店| P["清理旧详情、气泡及编辑；新客户默认收起；按真实门店工作号客户隔离"]
+  A -->|同客户普通重绘| S["保留父展开状态"]
+  U["通讯录无选中、群、系统对象或非艺星"] --> V["不显示本模块；旧详情与气泡清理"]
+  E --> T["本页本地模拟；不增加发送、不接手、不推断互动、不共享持久化"]
+  D -->|四类都是零| Q["父数0、四子项0；详情为各自空态，入口不消失"]
+  K --> R["父数只等于四类条目之和；不叠加次数、图片数、百分比；发送不改记录"]
+  L --> R
+</pre></div>
+<p class="desc">验收映射：AC-R001-01、AC-R002-01、AC-R003-01、AC-R004-01、AC-R014-01、AC-R005-01、AC-R005-02、AC-R006-01、AC-R007-01、AC-R007-02、AC-R008-01、AC-R009-01、AC-R013-01、AC-R010-01、AC-R011-01、AC-R012-01。医生截图目录为 16 人 / 5 科室，高士乾基准示意案例按当前医生绑定复制；两程序内容一致、身份不同。图片缺失占位、长名称换行、内部滚动与键盘关闭保持可用；通讯录自然人按补充 R001–R005 查看四类记录，群、系统对象与无选中不显示；通讯录不新增发送，不接手会话，同客户重绘保留展开，跨上下文清理旧编辑；非艺星 / 预约 / 录音保持现状；无真实服务端发送。</p>
+</section>
+
+
+<section id="yestar-group-category" class="container" style="padding-top:0">
+<h2>艺星 PC 群分类设置与双列表筛选（SPEC-YESTAR-PC-046@1.0.0）</h2>
+<p class="desc">成都、深圳、广州、杭州、嘉兴五个艺星门店；多租户版仅艺星 base，非艺星维持原状。普通群分类独立于原标签；工作群与六分类平级互斥。行为真源：<a href="../docs/sdd/SPEC-YESTAR-PC-046/1.0.0/spec.md">版本化 SPEC</a>。</p>
+<div class="chart-box"><pre class="mermaid">
+flowchart TD
+    A[打开当前艺星普通群] --> B[昵称下显示分类]
+    B --> C{稳定群标识及读取有效}
+    C -->|否| D[明确错误或禁用并保留成功快照]
+    C -->|是| E[打开七项单选菜单]
+    E -->|取消或重复选中| F[保留原值并返回焦点]
+    E -->|分类1至分类6或未分类| G{当前群和门店仍有效且保存成功}
+    G -->|否| H[不覆盖原值并显示保存失败]
+    G -->|是| I[按门店与稳定群标识保存]
+    I --> J[聊天与通讯录读取同值并刷新]
+    J --> K[如移出当前分类只移除列表行并保留打开群]
+</pre></div>
+<div class="chart-box"><pre class="mermaid">
+flowchart TD
+    A[左侧同组单选] -->|消息或未回或未聊或外联或内部| B[原消息类型规则]
+    A -->|工作群| C[内部标签且群聊]
+    A -->|分类1至分类6| D[仅当前分类的普通群]
+    B --> E[渠道与人设及既有可见范围取交集]
+    C --> E
+    D --> E
+    E --> F[叠加当前适用搜索及漏斗条件]
+    F --> G{存在匹配群或聊天}
+    G -->|否| H[空结果与零角标]
+    G -->|是| I[渲染结果及同范围未读与@]
+    I --> J[标已读仅清除有效交集的未读与@]
+    F --> K[切聊天与通讯录保持当前分类]
+</pre></div>
+<p class="desc">分类路径不继承群无条件放行、缺渠道放行或固定通知行旁路。每个真实门店独立保存；清空分类后刷新不恢复 mock 默认值，切店不继承上一店的分类或未读状态。切群/切店关闭旧选择器。以上为本浏览器静态演示，不代表真实服务端同步。</p>
+</section>
+
+<section id="flow-yestar-origin-platform-tags">
+<h2>艺星原企微标签筛选流程（SPEC-YESTAR-PC-050@1.0.0）</h2>
+<p class="desc">聊天与通讯录各自保存漏斗选择，但共享同一标签身份与匹配规则。本次生产 Issue 只承接筛选，既有标签展示不重复实现。</p>
+<div class="chart-box"><pre class="mermaid">
+flowchart TD
+    Open[打开聊天或通讯录漏斗] --> Position[第一需求 AI 正下方<br/>原企微标签单选]
+    Position --> Draft[选择 分组 / 标签<br/>仅更新当前页草稿]
+    Draft -->|外部关闭或 Esc| Cancel[丢弃草稿 保留已提交值]
+    Draft -->|确定| Stable[保存 raw tenant + groupId + labelId]
+    Stable --> Match{逐条精确匹配}
+    Match -->|provider=qw 且当前工作号标签命中| Intersect[与搜索 漏斗 渠道 人设 群分类及可见范围取交集]
+    Match -->|个微 群 系统对象 非好友或同名异组| Reject[不命中]
+    Intersect --> Result[渲染匹配好友或明确空结果]
+    Result --> Reset[重置或快速清除]
+    Reset --> Restore[只撤销企微标签条件<br/>恢复其他条件既定语义]
+</pre></div>
+</section>
+
+
+<section id="yestar-sales-appointment-stats" class="container" style="padding-top:0">
+<h2>艺星 PC 销售预约统计（SPEC-YESTAR-PC-057@1.0.0）</h2>
+<p class="desc">两仓五城艺星共用流程，非艺星隐藏入口。行为真源：<a href="../docs/sdd/SPEC-YESTAR-PC-057/1.0.0/spec.md">057@1.0.0</a>，字段、必填与内部／对客边界继承029@1.0.0。以下均为本机静态演示，统计不发送消息、不接 PDM。</p>
+<div class="chart-box"><pre class="mermaid">
+flowchart TD
+    Entry[聊天页 我的 销售统计] --> Acquire[默认拉新统计]
+    Acquire -->|五城艺星 点预约统计| Scope{真实门店 创建销售身份 客户权限有效}
+    Scope -->|否| Denied[清旧结果与详情 提示范围不可确认]
+    Scope -->|是| Filters[默认生成时间 本月<br/>今日 本周 本月 全部 自定义]
+    Filters --> DateDraft{自定义日期合法}
+    DateDraft -->|逆序 缺失 非法| Keep[禁用确定 保留原条件<br/>取消或Escape返回]
+    DateDraft -->|合法并确定 或快捷筛选| Read[只读预约管理已保存记录<br/>不调用初始化生成记录]
+    Read -->|失败| Error[明确失败 重试保留条件]
+    Read --> Owned[同raw tenant 创建销售ID 可读客户交集<br/>缺创建人不认领并提示]
+    Owned --> Time[生成时间或预约时间筛选<br/>缺预约日期不替代<br/>缺生成时间仅生成加全部]
+    Time --> Search[客户 已获准手机 项目 医生关键词<br/>与精准全部 是 否 未记录取交集]
+    Search --> Dedupe[预约稳定键去重 客户稳定ID去重]
+    Dedupe --> Cards[同集三卡与明细<br/>记录数 客户数 精准数及占已填写比例]
+    Cards -->|无结果| Empty[空集或无匹配文案]
+    Cards --> Page[生成倒序 或预约日期时段升序<br/>稳定键定序 每页10条 固定分页]
+    Page -->|详情| Recheck{同稳定记录与范围仍有效}
+    Recheck -->|否| Stale[清旧信息 提示失效或重试]
+    Recheck -->|是| Detail[只读详情 手机沿用权限<br/>预计消费标注非实际成交额]
+    Detail -->|关闭或Escape| Return[保留条件 页码 滚动 返回焦点]
+    Return --> Page
+    Page -->|刷新| Read
+    Page -->|切聊天| Same[保留跨本人客户范围]
+    Page -->|切门店 身份 权限| Clear[清条件 结果 详情<br/>旧加载结果不可回填]
+    Clear --> Scope
+</pre></div>
+<div class="chart-box"><pre class="mermaid">
+flowchart TD
+    Draft[当前客户预约管理 草稿] -->|取消或失败| NoWrite[零新记录 零统计增量]
+    Draft -->|首次成功保存| Save[稳定预约ID 客户ID 创建销售ID<br/>createdAt为首次成功保存时刻]
+    Save --> Store[预约管理与统计共用记录集合]
+    Store -->|编辑或再次发送| Same[保留ID 创建人 createdAt<br/>不增加预约条数]
+    Store -->|取消预约确认| Remove[移除本地记录<br/>刷新统计相应减数]
+    Same --> Query[统计查询与聚合无写入副作用]
+    Remove --> Query
+    Query --> Retained[只统计当前保留的已保存预约<br/>不承诺含取消的历史累计]
+</pre></div>
+<p class="desc">R001–R014 对应 AC-R001-01 至 AC-R014-01：详情不提供修改、发送、删除；正文独立滚动、表格横滚、固定分页；Tab／Enter操作，Escape按日历／日期或详情／统计的层级关闭并返回焦点。手机号、精准及预计消费保持原内部信息边界；客户到店标签不推断预约履约。</p>
+</section>
+
+
+<section id="pc-recording-split-merge" class="container">
+<h2>录音拆分、合并与准确分析</h2>
+<p class="desc">行为合同：<a href="../docs/sdd/SPEC-PC-RECORDING-059/1.1.2/spec.md">SPEC-PC-RECORDING-059@1.1.2</a>。顶部居中“上传”“合并”均带图标；源原件仅从单条查看来源追溯。</p>
+<div class="chart-box"><pre class="mermaid">
+flowchart TD
+ A["好友录音列表：录音时间由近及远"] --> B{"选择动作"}
+ B -->|上传| U["音频归本好友；失败可重传"]
+ B -->|单条拆分| S["波形拖动定位 → 再次拆分 → 虚线时间标签；逐段选择授权好友"]
+ B -->|合并| M["仅本好友至少两条；核对及调整拼接顺序"]
+ S --> V{"区间、好友、权限、版本合法"}
+ M --> V
+ V -->|否| E["保留草稿并说明问题；不改原记录"]
+ V -->|是| C["确认保存并重新分析；原子生成全部结果"]
+ C --> O["原件只读保留来源；退出有效计数和分析"]
+ O --> R["结果归正确好友；列表不按操作时间置顶"]
+ R --> F["来源标签与拆分合并标签分别显示"]
+ R --> T["受影响录音结论待更新；按新音频转写分析"]
+ T -->|失败| X["录音仍保留；分析可单独重试"]
+ T -->|成功且版本相符| Y["仅当前版本分析可作为最新结果"]
+ B -->|查看来源| Q["根录音、区间、拼接顺序、录音人与时间"]
+ B -->|删除| D{"是否被其他结果引用"}
+ D -->|是| P["保留来源并阻止删除"]
+ D -->|否| Z["仅移出该有效记录；更新分析，不连带删除"]
+ S -->|取消或切换上下文| L["有修改先确认放弃；停止旧播放"]
+ M -->|取消或切换上下文| L
+</pre></div>
+<p class="desc">同名好友使用稳定ID；不同门店/工作号严格隔离。整秒分界保留小数尾音，重叠根区间不可重复合并。原型分析与音频处理为演示，生产依Issue验收。</p>
+</section>
+
+<section id="script-department-filter-085" class="container"><h2>PC 话术部门筛选（SPEC-PC-CHAT-085@1.1.0）</h2>
+<p class="desc">SPEC-PC-CHAT-085@1.1.0：所有可信 industry=medical-aesthetics 的租户支持部门话术及筛选，当前五城含成都；品牌、raw key 前缀或 UX base 不作为行业凭证，非医美/未知关闭。部门复制/新建/编辑继续管理员与原账号可见权限；通用分组编辑/删除不扩到非艺星。</p><div class="chart-box"><pre class="mermaid">
+flowchart TD
+  A[打开话术面板] --> B{可信行业明确为医美}
+  B -->|否或未知| C[不开放部门能力]
+  B -->|是| D[全部部门：本人原可见集合]
+  D --> E[按钮内下拉：全部或单个可见部门]
+  E --> F[立即回显；分类/分组/话术/徽标同范围]
+  F --> G[搜索：当前范围全部分类与关键词取交集]
+  G --> H[定位正确部门副本；清词保留部门]
+  F --> I[同窗关开面板保留；跨窗状态独立]
+  I --> J[刷新/切身份/新建窗口：全部]
+  E --> K[空部门可选；失效选择回全部并提示]
+</pre></div><p class="desc">默认“全部部门”仅为本人原可见集合；右侧下拉单选一个部门即生效，按钮回显名称。分类、分组、徽标、跨分类搜索与跳转同时按当前范围过滤，清关键词保留部门，点击结果定位正确副本。主窗与每个子窗独立：关开面板保留，刷新/切租户/账号或新建子窗恢复全部。空部门、零可见部门、搜索无结果及权限失效分别反馈；Esc/外点只关闭浮层，键盘可操作。保留标题颜色/素材图标、原副本关系、快捷/AI推荐权限与发送目标，不变更群发模板。</p></section>
+<section id="group-owner-filter-6323"><h2>群主筛选（所有租户）</h2><p>原列表 → 原筛选面板 → 选择单聊/群聊或开启仅群主 → 确定 → 原列表显示结果；关闭取消草稿，重置恢复默认。所有已有消息类型控件默认空选，允许清空；聊天和通讯录同口径。已有类型选项时，开启仅群主勾选群聊并禁用单聊，关闭恢复原选择（含空选）；原本无类型维度的面板不新增类型控件。聊天和通讯录均适用。</p>
+<h3>既有更新链与两种筛选位置</h3>
+<p>群通知/原详情刷新 → 核实当前群主与目标身份 → 成功保存原 Mongo 群资料 → 原 ES 队列读取当前事实、按人设重写 → ES 写成功 → 原客户 ID 更新通知 → 原客户端精确回拉。群主变更、清空/unset及所在容器替换/删除的通知触发扩展已随本次 Plan 批准；原订阅、去重延迟与收件范围保持，不增加轮询。</p>
+<p><strong>聊天：</strong>完整原同步 → 当前人设资格随行落普通/置顶双库 → 先按资格收窄本地 DB 查询再分页 → 原列表；未知沿原同步/精确补齐恢复，不能误删非群主会话。<strong>通讯录：</strong>确认原筛选 → groupOwnerOnly 与原条件 → 服务端筛选后分页及 total → 原列表；原通知/进入/确认筛选/手动刷新调用原 refresh，刷新在途的新失效保留一次尾随刷新。</p>
+<p>同群合并、切人设与切账号/租户时资格必须跟当前身份一致；未知/失败/索引未就绪按原错误恢复，不伪空、不放宽筛选。关闭仅群主回到原条件；群主资料沿现有最终一致机制更新，不新增 Mongo 派生 bool、group_owner_revision 或全入口版本协议。正式接口与验收见 <a href="../prd/prd_v1.0.html#group-owner-filter-6323">原 PRD 同节</a> 及原 Go #6646/Flutter #10323。</p>
+</section>
 </body>
 </html>

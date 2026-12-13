@@ -952,7 +952,7 @@
 </ul>
 
 <h4 id="yestar-friend-picker-search-exclude">4.12.4 选择好友面板（艺星群发四步向导）</h4>
-<div class="highlight-blue"><strong>当前行为合同：</strong><a href="../docs/sdd/SPEC-YESTAR-PC-065/1.1.0/spec.md">SPEC-YESTAR-PC-065@1.1.0</a>。覆盖成都、深圳、广州、杭州、嘉兴五个艺星门店的群发创建/编辑入口；生产工程适用所有艺星租户，不能硬编码这五店；非艺星保持原样。朋友圈继续其现有合同；历史改派资料不构成本次范围或当前入口已验证的证明。</div>
+<div class="highlight-blue"><strong>当前行为合同：</strong><a href="../docs/sdd/SPEC-YESTAR-PC-065/1.2.0/spec.md">SPEC-YESTAR-PC-065@1.2.0</a>。覆盖成都、深圳、广州、杭州、嘉兴五个艺星门店的群发创建/编辑入口；生产工程适用所有艺星租户，不能硬编码这五店；非艺星保持原样。朋友圈继续其现有合同；历史改派资料不构成本次范围或当前入口已验证的证明。</div>
 <div class="highlight-green">沿用 DR-030 的四步向导：<strong>筛选选中 → 排除筛选 → 搜索添加 → 确认名单</strong>。最终名单按「第一步选中 − 第二步排除 + 第三步补充 − 第四步取消」得到，并按门店、工作号和好友稳定身份去重。取消不覆盖上次已确认名单；当前演示使用固定本地 Mock，不读取真实联系人、群关系或发送消息。</div>
 <p><b>第一步 · 筛选选中与结果内搜索（R001–R003、R007、R010）</b></p>
 <ul>
@@ -969,10 +969,10 @@
   <li>同群项使用与相邻条件一致的 <b>32px 单选下拉</b>，默认「请选择」，选项<b>只有「是」</b>，没有「否」、群选择器或整行复选框；重复点击已选「是」清空至「请选择」。</li>
   <li>选择「是」后点击现有「执行排除」，只排除与该好友所属工作号共同群数 ≥ 1 的已选好友；共同 2 个及以上群仍计 1 人。仅与另一工作号同群、跨门店关系、未知或无共同群均不命中此条件。</li>
   <li>自动条件命中取并集，手动排除单独保留；不再沿用“三种方式互斥并清空其他累计集合”的旧文案。清空同群并重新执行只撤回同群原因，仍命中其他自动原因或手动排除的好友保持排除；重复执行不叠加人数。</li>
-  <li>行勾选仍表示排除，粉底加删除线；逐行、表头及页范围操作只影响对应好友。排除原因查看、汇总人数及第四步名单读取同一集合。第二步重置取消同群值并按本步重置语义恢复。</li>
+  <li>默认全部好友，可切换已保留、已排除。勾选保留，取消勾选排除。已排除中勾回立即恢复，按页恢复只影响指定页，表头作用于当前全部匹配结果。全部好友与已保留共用原排除关键词，已排除内独立查找，不改变排除条件。再次执行按原条件重算。排除原因查看、汇总人数及第四步名单读取同一集合。第二步重置取消同群值并按本步重置语义恢复。</li>
   <li>同群值随当前任务的本地确认结果保存并在编辑时回填；旧任务无该字段默认为未启用，另一任务/门店不继承，取消编辑不覆盖确认结果。</li>
 </ul>
-<p><b>第三步 · 搜索添加与所在账号筛选（<a href="https://github.com/xfang9528-glitch/yestar-pc-chat/issues/16">#16</a>）：</b>本增量的版本化合同为 <a href="https://github.com/xfang9528-glitch/yestar-pc-chat/blob/v2026102101-pc-broadcast-account-filter/docs/sdd/SPEC-YESTAR-PC-087/1.0.0/spec.md">SPEC-YESTAR-PC-087@1.0.0</a>（<a href="https://github.com/xfang9528-glitch/yestar-pc-chat/blob/v2026102101-pc-broadcast-account-filter/docs/sdd/SPEC-YESTAR-PC-087/1.0.0/test-contract.md">测试合同</a>）；既有 SPEC-YESTAR-PC-065@1.1.0 保留第一/二步历史边界。</p>
+<p><b>第三步 · 搜索添加与所在账号筛选（<a href="https://github.com/xfang9528-glitch/yestar-pc-chat/issues/16">#16</a>）：</b>本增量的版本化合同为 <a href="https://github.com/xfang9528-glitch/yestar-pc-chat/blob/v2026102101-pc-broadcast-account-filter/docs/sdd/SPEC-YESTAR-PC-087/1.0.0/spec.md">SPEC-YESTAR-PC-087@1.0.0</a>（<a href="https://github.com/xfang9528-glitch/yestar-pc-chat/blob/v2026102101-pc-broadcast-account-filter/docs/sdd/SPEC-YESTAR-PC-087/1.0.0/test-contract.md">测试合同</a>）；既有 SPEC-YESTAR-PC-065@1.2.0 保留第一/二步历史边界。</p>
 <ul>
   <li>先在当前门店有权限的补充好友池内按微信昵称、好友名称/备注或获准可见手机号搜索，再通过搜索结果表格「所在账号」表头的漏斗入口筛选微信工作号；这里的账号不是咨询师人员字段。补充池不继承第一步 CRM 条件，避免把未打标签但关键词匹配的好友排除在外。</li>
   <li><b>本次原型设计选择：</b>账号默认「全部账号」，采用单选，不自动继承或锁定到第一步账号；群内确认的是结果表头筛选，默认值与单选方式属于本次设计。选项来自有权限的关键词命中结果，并显示各账号命中人数；切换关键词后保留当前账号，即使该账号变为 0 人仍可切换或清除。</li>

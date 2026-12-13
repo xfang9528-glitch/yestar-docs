@@ -459,7 +459,7 @@ flowchart TD
 
 <!-- 流程图9：艺星群发选择好友 -->
 <h2 id="yestar-friend-picker-search-exclude">9. 艺星群发选择好友四步向导</h2>
-<p class="desc">第一/二步行为真源：<a href="../docs/sdd/SPEC-YESTAR-PC-065/1.1.0/spec.md">SPEC-YESTAR-PC-065@1.1.0</a>，原范围为两仓五个艺星门店的群发入口。第三步「所在账号」筛选由本仓独立增量 <a href="https://github.com/xfang9528-glitch/yestar-pc-chat/blob/v2026102101-pc-broadcast-account-filter/docs/sdd/SPEC-YESTAR-PC-087/1.0.0/spec.md">SPEC-YESTAR-PC-087@1.0.0</a> 约束，不代表另一原型仓已增加该筛选。名单按稳定身份去重并使用固定 Mock 计数。朋友圈保持原合同；改派只保留历史资料。图 2 缺失，其他排除项顺序保留，不宣称已完成图 2 对齐。</p>
+<p class="desc">第一/二步行为真源：<a href="../docs/sdd/SPEC-YESTAR-PC-065/1.2.0/spec.md">SPEC-YESTAR-PC-065@1.2.0</a>，原范围为两仓五个艺星门店的群发入口。第三步「所在账号」筛选由本仓独立增量 <a href="https://github.com/xfang9528-glitch/yestar-pc-chat/blob/v2026102101-pc-broadcast-account-filter/docs/sdd/SPEC-YESTAR-PC-087/1.0.0/spec.md">SPEC-YESTAR-PC-087@1.0.0</a> 约束，不代表另一原型仓已增加该筛选。名单按稳定身份去重并使用固定 Mock 计数。朋友圈保持原合同；改派只保留历史资料。图 2 缺失，其他排除项顺序保留，不宣称已完成图 2 对齐。</p>
 <div class="chart-box"><pre class="mermaid">
 flowchart TD
   Entry["群发创建或编辑：选择好友"] --> S1["第一步：当前门店及有权限工作号候选 F"]
@@ -474,6 +474,8 @@ flowchart TD
   S2 --> Common["默认请选择；唯一选项是；重复选中清空"]
   Common --> Apply["执行排除：共同群至少 1 且属于当前好友工作号"]
   Apply --> Reasons["自动原因取并集＋手动排除；多群只计 1 人"]
+  Reasons --> ReviewList["全部好友 / 已保留 / 已排除"]
+  ReviewList --> RestoreKept["已排除内独立查找，勾选恢复并更新人数"] --> S3
   Reasons --> Clear["清空同群后重新执行，仅撤回同群原因"]
   Clear --> ReasonsKeep["其他自动原因、手动排除继续保留"]
   S2 -->|下一步| S3["第三步：搜索补充指定好友"]

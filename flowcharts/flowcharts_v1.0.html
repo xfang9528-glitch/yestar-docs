@@ -497,7 +497,8 @@ flowchart TD
   S3 -. 返回第一步后补充名单不能替代必选 .-> Gate
 </pre></div>
 
-<h2>10. 朋友圈发布完整流程</h2>
+<h2 id="moments-location">10. 朋友圈发布完整流程</h2>
+<p class="desc"><a href="../prd/prd_v1.0.html#moments-location">所在位置与逐号状态</a> · 位置契约 v1。取消选点保留原值，定时发布到点后执行，重发仅重判失败账号。</p>
 <p class="desc">从朋友圈面板顶部“发布”进入发布视图。先选择发布账号，再设置公开 / 谁可以看 / 不给谁看；定向模式复用群发四步好友选择器，筛选中的“所在账号”只读继承发布账号。确认名单后按账号创建临时系统标签，发布终态后清理；取消、失败和清理失败均有明确恢复状态。发布态只保留自身标题栏，所有账号下拉和好友筛选层都显示在当前窗口上方。</p>
 <div class="chart-box">
 <pre class="mermaid">
@@ -521,7 +522,7 @@ flowchart TD
     L2 --> AcctDone[已选N个账号]
 
     AcctDone --> Time{发布时间}
-    Time -->|立即发送| Now[确认后立即发布]
+    Time -->|立即发送| Now[选择立即发布]
     Time -->|定时发送| Later[选择时间]
     Later --> Preset[预设时间chip 可增删]
     Later --> Custom[自定义时间选择器]
@@ -529,7 +530,13 @@ flowchart TD
     Preset --> TimeSet[时间已设定]
     Custom --> TimeSet
 
-    TimeSet --> Vis{可见范围}
+    Now --> Poi{所在位置}
+    TimeSet --> Poi
+    Poi -->|默认或清除| Vis{可见范围}
+    Poi -->|可选| Pick[搜索或地图选点]
+    Pick -->|完成| Save[回填地点并预估账号数]
+    Pick -->|取消| Vis
+    Save --> Vis
     Vis -->|公开| V1[所有好友可见<br/>不创建临时标签]
     Vis -->|谁可以看| V2[群发四步选择器<br/>生成可见名单]
     Vis -->|不给谁看| V3[群发四步选择器<br/>生成不可见名单]
@@ -540,18 +547,20 @@ flowchart TD
 
     V1 --> Submit[确定发布]
     Summary --> Submit
-    Now --> Submit
 
     View --> Cancel[取消]
     Cancel --> Confirm{确认弹窗<br/>是否放弃编辑}
     Confirm -->|保留| View
     Confirm -->|放弃| Exit[返回朋友圈信息流]
 
-    Submit --> Mode{是否公开}
-    Mode -->|是| Pub[发送到各人设号]
+    Submit --> Ready[立即或到达定时时间] --> Mode{是否公开}
+    Mode -->|是| Eligible{已选地点且内容支持且当前为个微 iPad 或 iPad Pro}
     Mode -->|否| Tag[按租户+账号+任务+模式<br/>创建唯一系统临时标签]
     Tag --> Bind[绑定最终名单]
-    Bind --> Pub
+    Bind --> Eligible
+    Eligible -->|是| AddPoi[带位置] --> Pub[按原可见范围发送]
+    Eligible -->|否| SkipPoi[省略位置] --> Pub
+    Pub --> Result[按本次发送结果记录并刷新账号明细]
     Pub --> Cleanup[发布终态后清理临时标签]
     Cleanup -->|成功| Status[完成]
     Cleanup -->|失败| Pending[待清理 + 自动重试]
